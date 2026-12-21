@@ -4,7 +4,7 @@ import { resolve, sep, extname } from 'node:path';
 import { build } from './build.js';
 
 const root = resolve('dist');
-const types = { '.js':'text/javascript', '.html':'text/html', '.css':'text/css', '.svg':'image/svg+xml', '.xml':'application/xml', '.woff2':'font/woff2', '.webp':'image/webp', '.png':'image/png', '.pdf':'application/pdf', '.txt':'text/plain' };
+const types = { '.js':'text/javascript', '.html':'text/html', '.css':'text/css', '.svg':'image/svg+xml', '.xml':'application/xml', '.woff2':'font/woff2', '.webp':'image/webp', '.jpg':'image/jpeg', '.png':'image/png', '.pdf':'application/pdf', '.txt':'text/plain' };
 build();
 const server = createServer((req, res) => {
   try {

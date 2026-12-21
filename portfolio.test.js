@@ -2,19 +2,21 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 import {build} from './build.js';
-import {projects} from './content.js';
+import {projects, categories, experience, press} from './content.js';
 import {route,plan,advance,goal,center,distance,bound} from './assets/motion.js';
 
 test('static routes, anchors and local assets resolve',()=>{
   build();
-  const pages=['/',...projects.map(p=>'/projects/'+p.id+'/'),'/404.html'];
+  const pages=['/','/projects/','/experience/','/about/',...projects.map(p=>'/projects/'+p.id+'/'),'/404.html'];
   const source=path=>readFileSync('dist'+path+(path.endsWith('/')?'index.html':''),'utf8');
   for(const path of pages){
     const html=source(path);
     const ids=[...html.matchAll(/ id="([^"]+)"/g)].map(m=>m[1]);
     assert.equal(ids.length,new Set(ids).size,path);
     assert.ok(html.includes('rel="canonical" href="https://rishabhkapoor.me'+path+'"'));
-    assert.doesNotMatch(html,/undefined|�|file:\/\/|mailto:|tel:/);
+    assert.match(html,/<html lang="en" data-theme="dark">/);
+    assert.match(html,/href="\/Rishabh-Kapoor\.pdf"/);
+    assert.doesNotMatch(html,/undefined|�|file:\/\/|tel:|\.tex\b/);
     for(const [,url] of html.matchAll(/(?:href|src)="([^"]+)"/g)){
       const {pathname,hash,origin}=new URL(url,'https://rishabhkapoor.me'+path);
       if(origin!=='https://rishabhkapoor.me')continue;
@@ -23,6 +25,29 @@ test('static routes, anchors and local assets resolve',()=>{
     }
   }
   for(const [,url] of source('/assets/site.css').matchAll(/url\(([^)]+)\)/g))assert.ok(existsSync('dist/assets/'+url));
+});
+
+test('homepage stays curated while the new pages expose the full portfolio',()=>{
+  const home=readFileSync('dist/index.html','utf8');
+  const gallery=readFileSync('dist/projects/index.html','utf8');
+  const about=readFileSync('dist/about/index.html','utf8');
+  const jobs=readFileSync('dist/experience/index.html','utf8');
+  assert.equal((home.match(/class="project"/g)||[]).length,4);
+  assert.ok(home.includes('/assets/rishabh-kapoor.jpg'));
+  for(const path of ['projects','about','experience']){
+    assert.ok(home.includes('href="/'+path+'/"'));
+    assert.ok(readFileSync('dist/sitemap.xml','utf8').includes('/'+path+'/</loc>'));
+  }
+  for(const p of projects){
+    assert.ok(gallery.includes('href="/projects/'+p.id+'/"'));
+    assert.equal(home.includes('href="/projects/'+p.id+'/"'),!!p.featured);
+    assert.ok(p.tags.every(t=>categories.includes(t)));
+  }
+  for(const t of categories.slice(1))assert.ok(projects.some(p=>p.tags.includes(t)));
+  for(const e of experience)assert.ok(jobs.includes('id="'+e.id+'"'));
+  for(const url of Object.values(press))assert.ok(about.includes(url));
+  assert.ok(readFileSync('dist/projects/rxmind/index.html','utf8').includes(press.rxmind));
+  assert.ok(readFileSync('dist/projects/hexam/index.html','utf8').includes('https://hexam-production.up.railway.app/'));
 });
 
 test('initial route and retargeting stay within the field and finish at the chosen point',()=>{
@@ -69,12 +94,15 @@ test('simulation responds to clicks, keys, pause, replay, expand and reduced mot
   await import('./assets/sim.js');
   const canvas=el('canvas'),play=el('play');
   assert.equal(play.title,'Run route');
+  assert.match(el('pose').textContent,/Heading/);
+  const startPose=el('pose').textContent;
   canvas.onclick({clientX:110,clientY:170});
   assert.equal(play.title,'Pause robot');
   play.click();assert.equal(play.title,'Run route');
   play.click();
   for(let i=0;i<100&&play.title==='Pause robot';i++)next(i*60);
   assert.equal(play.title,'Replay route');
+  assert.notEqual(el('pose').textContent,startPose);
   play.click();assert.equal(play.title,'Pause robot');
   el('reset').click();assert.equal(play.title,'Run route');
   el('expand').click();assert.ok(el('dialog').open);

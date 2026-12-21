@@ -35,7 +35,7 @@ function render(){
   state.beams=get('beams').checked;
   state.estimate=get('estimate').checked;
   field(ctx,state);
-  if(dialog.open)get('pose').textContent=`X ${(state.pos[0]/100).toFixed(2)} m    Y ${((820-state.pos[1])/100).toFixed(2)} m    Heading ${Math.round((360-state.angle*180/Math.PI)%360)}°`;
+  get('pose').textContent=`X ${(state.pos[0]/100).toFixed(2)} m    Y ${((820-state.pos[1])/100).toFixed(2)} m    Heading ${Math.round((360-state.angle*180/Math.PI)%360)}°`;
 }
 function update(){
   const {pos,angle,i}=advance(path,progress*progress*(3-2*progress));

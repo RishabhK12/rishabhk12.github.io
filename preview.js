@@ -2,8 +2,7 @@
 // Use relative document links and inline the ES module graph for file://.
 import {readFileSync, writeFileSync, mkdirSync, cpSync, rmSync, existsSync} from 'node:fs';
 import {build} from './build.js';
-import {projects} from './content.js';
-build();
+const folders=build();
 
 function inlineModule(name){
   const source=readFileSync('assets/'+name,'utf8')
@@ -13,12 +12,12 @@ function inlineModule(name){
 }
 const script=inlineModule('site.js');
 cpSync('dist/assets','preview/assets',{recursive:true});
-for(const asset of ['portrait.webp','Rishabh-Kapoor.pdf']){
+for(const asset of ['Rishabh-Kapoor.pdf']){
   if(existsSync('dist/'+asset))cpSync('dist/'+asset,'preview/'+asset);
   else rmSync('preview/'+asset,{force:true});
 }
-for(const folder of ['',...projects.map(p=>'projects/'+p.id+'/')]){
-  const prefix=folder?'../../':'./';
+for(const folder of folders){
+  const prefix='../'.repeat(folder.split('/').length-1)||'./';
   const html=readFileSync('dist/'+folder+'index.html','utf8')
     .replace(/(href|src)="\/([^"]*)"/g,(_,attr,path)=>{
       const [resource,hash]=path.split('#');

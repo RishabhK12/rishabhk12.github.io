@@ -1,7 +1,7 @@
 import {existsSync, mkdirSync, writeFileSync, cpSync, copyFileSync, rmSync} from 'node:fs';
 import {dirname, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {projects, experience} from './content.js';
+import {projects, experience, leadership, categories, press} from './content.js';
 import {cover} from './art.js';
 
 const origin = 'https://rishabhkapoor.me';
@@ -32,13 +32,13 @@ const sim = `<div id="sim-container"><section id="sim" aria-label="Robot navigat
   <div class="sim-controls"><span id="help">${icon('pointer')} <span>Click the field to set a goal</span></span>
   <div class="tools">${button('play','Run route','play')}${button('reset','Reset field','reset')}${button('expand','Expand simulation','expand')}</div></div>
   <div class="extras"><p class="mono" id="pose"></p><div class="checks"><label><input type="checkbox" checked id="beams"> Tag observations</label><label><input type="checkbox" checked id="estimate"> Position estimate</label></div>
-  <p>The dashed line is the planned route. The blue ellipse shows uncertainty in the robot’s position. This is an illustration of localization, with simulated sensor readings.</p></div>
+  <p>The dashed line shows the planned route. The blue ellipse shows uncertainty in the robot’s position. Sensor readings are simulated.</p></div>
   <span class="sr" aria-live="polite" id="status"></span>
 </section></div><dialog aria-label="Robot navigation simulator"></dialog>`;
 
 function layout(path,title,description,body,resume) {
   return `<!DOCTYPE html>
-<html lang="en"><head>
+<html lang="en" data-theme="dark"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title><meta name="description" content="${description}">
 <link rel="canonical" href="${origin+path}"><meta property="og:title" content="${title}">
@@ -46,43 +46,111 @@ function layout(path,title,description,body,resume) {
 <meta property="og:type" content="${path==='/'?'website':'article'}">
 ${path==='/'?'<meta property="og:image" content="https://rishabhkapoor.me/assets/field.png"><meta property="og:image:alt" content="Six-wheeled rover following a blue trajectory between AprilTag landmarks">':''}
 <link rel="icon" href="/assets/rk.svg"><link rel="preload" href="/assets/space-grotesk/files/space-grotesk-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-<script>try{if(localStorage.theme==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
+<script>try{if(localStorage.theme==='light')document.documentElement.dataset.theme='light'}catch{}</script>
 <link rel="stylesheet" href="/assets/site.css"><script type="module" src="/assets/site.js"></script>
-<noscript><style>canvas,.sim-controls,.tools,#theme,#menu,.video{display:none}#nav{display:flex;position:static;box-shadow:none;border:none;background:transparent;flex-wrap:wrap;padding:0;gap:14px}header.wrap{height:auto;min-height:90px;flex-wrap:wrap;gap:10px;padding:16px 0}#nav a{padding:0}.field-still{display:block;width:100%;height:auto}</style></noscript>
+<noscript><style>canvas,.sim-controls,.extras,.filters,.tools,#theme,#menu,.video{display:none}#nav{display:flex;position:static;box-shadow:none;border:none;background:transparent;flex-wrap:wrap;padding:0;gap:14px}header.wrap{height:auto;min-height:90px;flex-wrap:wrap;gap:10px;padding:16px 0}#nav a{padding:0}.field-still{display:block;width:100%;height:auto}</style></noscript>
 ${path==='/'?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'Person',name:'Rishabh Kapoor',url:origin,sameAs:[linkedin,github],affiliation:{'@type':'CollegeOrUniversity',name:'Georgia Institute of Technology'}})}</script>`:''}
 </head><body id="top">
 <a class="skip" href="#main">Skip to content</a>
 <header class="wrap"><a class="brand" href="/" aria-label="Rishabh Kapoor home"><img src="/assets/rk.svg" width="48" height="32" alt=""></a>
 <nav id="nav" aria-label="Main">
-<a href="/#projects">Projects</a><a href="/#experience">Experience</a><a href="/#about">About</a>
+${['Projects','Experience','About'].map(name=>{
+  const url='/'+name.toLowerCase()+'/';
+  return `<a href="${url}"${path.startsWith(url)?' aria-current="'+(path===url?'page':'location')+'"':''}>${name}</a>`;
+}).join('')}
 ${resume?external('/Rishabh-Kapoor.pdf','Resume'):''}</nav>
-<div class="header-actions">${button('theme','Switch theme','moon')}<a class="contact" href="#contact">Get in touch ${icon('arrow')}</a>
+<div class="header-actions">${button('theme','Switch to light mode','sun')}<a class="contact" href="#contact">Get in touch ${icon('arrow')}</a>
 <button class="tool" aria-label="Menu" id="menu" aria-controls="nav" aria-expanded="false">${icon('menu')}${icon('close')}</button></div></header>
 <main class="wrap" id="main">${body}</main>
 <footer id="contact"><div class="wrap"><div><h2>Get in touch<span>.</span></h2><p>Let’s talk about software, robotics, or working together.</p></div>
-<div class="links">${external(linkedin,'LinkedIn')}${external(github,'GitHub')}${resume?`<a class="textlink" href="/Rishabh-Kapoor.pdf" download>Resume ${icon('down')}</a>`:''}</div>
+<div class="links">${external("mailto:rishabhkapoor@live.com",'Email')}${external(linkedin,'LinkedIn')}${external(github,'GitHub')}${resume?`<a class="textlink" href="/Rishabh-Kapoor.pdf" download>Resume ${icon('down')}</a>`:''}</div>
 <div class="bottom mono"><span>© ${new Date().getFullYear()} Rishabh Kapoor</span><a href="#top">Back to top ↑</a></div></div></footer></body></html>`;
 }
 
-function home(portrait) {
+const layoutTools = `<div class="tools" role="group" aria-label="Project layout">${button('grid','Grid view','grid')}${button('list','List view','list')}</div>`;
+const more = (href,text)=>`<a class="textlink more" href="${href}">${text} ${icon('right')}</a>`;
+const portrait = `<img class="portrait" src="/assets/rishabh-kapoor.jpg" width="798" height="728" alt="Rishabh Kapoor">`;
+const pageHeading = (name,intro)=>`<div class="page-heading"><h1>${name}<span>.</span></h1><p>${intro}</p></div>`;
+
+function gallery(items,full=false){
+  const h=full?'h2':'h3';
+  return `<div class="projects">${items.map(p=>`<a class="project" href="/projects/${p.id}/" data-tags="${p.tags.join('|')}">
+    <div class="cover">${cover(p.id)}</div>
+    <div class="caption"><div class="mono">${p.category}${full?' · '+p.year:''}</div><${h}>${p.title} ${icon('arrow')}</${h}><p>${p.summary}</p>
+    ${full?`<div class="tags">${p.tools.split(', ').slice(0,3).map(tool=>`<span>${tool}</span>`).join('')}</div>`:''}</div></a>`).join('')}</div>`;
+}
+
+function projectPage(){
+  return `${pageHeading('Projects','From finding a paper in a lab archive to tracking a robot on the field.')}
+    <section id="projects" aria-label="Project collection">
+      <div class="section-title"><div class="filters" role="group" aria-label="Filter by discipline">
+      ${categories.map((tag,i)=>`<button data-category="${tag}" aria-pressed="${i===0}">${tag}</button>`).join('')}</div>
+      ${layoutTools}</div><span id="matches" class="sr" role="status"></span>
+      ${gallery(projects,true)}
+    </section>`;
+}
+
+function timeline(title,items){
+  return `<section class="block split career"><h2>${title}</h2><div>
+    ${items.map(e=>`<section class="position" id="${e.id}">
+      <div class="mono">${e.date}</div><h3>${e.company}</h3>
+      <div class="role">${e.role}</div><p>${e.body}</p><p>${e.detail}</p>
+      <div class="tags">${e.tools.map(tool=>`<span>${tool}</span>`).join('')}</div>
+      ${e.url?(e.url.startsWith('/')?more(e.url,e.link):external(e.url,e.link)):''}
+    </section>`).join('')}</div></section>`;
+}
+
+function careerPage(){
+  return `${pageHeading('Experience','I’ve worked on research tools, software for transportation agencies, and vision systems for robots.')}
+    ${timeline('Engineering',experience)}
+    ${timeline('Leadership &amp; service',leadership)}`;
+}
+
+function aboutPage(){
+  return `<section class="profile">
+    <div class="bio"><div class="eyebrow mono">About me</div>
+    <h1>I’m Rishabh<span>.</span></h1>
+    <p>I grew up in Fort Collins, Colorado. I spent four years with the Highlanders, first analyzing matches and later leading programming. One of my favorite problems was figuring out where the robot was when its wheels slipped and the cameras couldn’t see a landmark.</p>
+    <p>I’m now studying computer science at Georgia Tech and building <a href="/projects/cortex/">Cortex</a>. I want researchers to be able to go straight from an answer to the passage that supports it.</p>
+    ${more('/experience/','Explore my experience')}</div>${portrait}</section>
+    <section class="block split"><h2>Education</h2><div class="bio"><h3>Georgia Institute of Technology</h3>
+    <p>B.S. in Computer Science · May 2028<br>Artificial Intelligence and Systems &amp; Architecture</p>
+    <p>I’m interested in how robots navigate with incomplete observations and how to evaluate search systems that work across text, code, and images.</p></div></section>
+    <section class="block split"><h2>Off the field</h2><div class="bio">
+    <p>I’ve mentored FIRST Tech Challenge teams and taught programming at camps in Colorado and India. Two school districts in India use a curriculum I wrote.</p>
+    <p>I played four years of varsity tennis, captained the team, and placed fourth at state. I also earned a black belt in karate.</p>
+    <p>One place I didn’t expect robotics to take me was the pitcher’s mound. After receiving the Colorado FIRST Innovation Scholarship Award, I threw the ceremonial first pitch at the Rockies’ 2026 home opener.</p></div></section>
+    <section class="block split"><h2>In the news</h2><div class="press">
+      <a href="${press.rockies}"><span class="mono">Arrow Electronics via 3BL · Apr 2026</span><strong>Robotics and the first pitch at Rockies Opening Day ${icon('arrow')}</strong></a>
+      <a href="${press.rxmind}"><span class="mono">Congressional App Challenge · Jan 2026</span><strong>RxMind wins Colorado’s Second District ${icon('arrow')}</strong></a>
+    </div></section>
+    <section class="block split"><h2>Honors</h2><div class="bio"><ul>
+      <li>HackGT 13 · First place, The Shipyard <span>2026</span></li>
+      <li>Georgia Tech Startup Exchange · Genesis cohort <span>2026</span></li>
+      <li>Colorado FIRST · Innovation Scholarship Award <span>2026</span></li>
+      <li>Congressional App Challenge · Colorado District 2 <span>2025</span></li>
+      <li>FIRST Championship · Newton Division Autonomous Award <span>2025</span></li>
+      <li>International Computer Science Competition · Finalist <span>2025</span></li>
+    </ul></div></section>`;
+}
+
+function home() {
   return `<section class="hero" aria-labelledby="name">
-    <div class="intro">${portrait?'<img class="portrait" src="/portrait.webp" width="88" height="88" alt="Rishabh Kapoor">':''}
-    <div class="eyebrow mono">Georgia Tech <span>/</span> CS ’28</div>
+    <div class="intro"><div class="identity">${portrait}
+    <div class="eyebrow mono">Georgia Tech <span>/</span> CS ’28</div></div>
     <h1 id="name">Rishabh<br>Kapoor<span>.</span></h1>
     <p>I build AI tools for researchers and software that helps robots see, plan, and move.</p>
     <div class="cta"><a class="primary" href="#projects">View projects ${icon('down')}</a>
     <a class="social" href="${github}" aria-label="GitHub">${icon('github')}</a><a class="social" href="${linkedin}" aria-label="LinkedIn">${icon('linkedin')}</a></div></div>
     ${sim}</section>
-    <section class="block" id="projects"><div class="section-title"><h2>Selected work</h2><div class="tools" role="group" aria-label="Project layout">${button('grid','Grid view','grid')}${button('list','List view','list')}</div></div>
-    <div class="projects">${projects.map(p=>`<a class="project" href="/projects/${p.id}/">
-      <div class="cover">${cover(p.id)}</div>
-      <div class="caption"><div class="mono">${p.category}</div><h3>${p.title} ${icon('arrow')}</h3><p>${p.summary}</p></div></a>`).join('')}</div></section>
-    <section class="block split" id="experience"><h2>Experience</h2><div>${experience.map(e=>`<details><summary><span>${e.company}<small>${e.role}</small></span><span class="mono">${e.date}</span>${icon('plus')}</summary><p>${e.body}</p>${e.url?external(e.url,e.link):''}</details>`).join('')}</div></section>
-    <section class="block split" id="about"><h2>About me</h2><div class="bio"><p>I’m a computer science student at Georgia Tech studying artificial intelligence and systems &amp; architecture. I grew up in Fort Collins, Colorado, where I spent four years building competition robots with the Highlanders.</p>
-    <p>I still like working on problems where I can see what the software gets wrong. On the field, that might be a robot drifting off its path. At Cortex, it’s a search result that misses the one paper a researcher needs.</p>
-    <p>I've also mentored FIRST Tech Challenge teams and taught programming at STEM camps in Colorado and India.</p>
-    <h3>Selected honors</h3>
-    <ul><li>HackGT 13 · First place, The Shipyard <span>2026</span></li><li>Congressional App Challenge · Colorado District 2 <span>2025</span></li><li>FIRST Championship · Newton Division Autonomous Award <span>2025</span></li></ul></div></section>`;
+    <section class="block" id="projects"><div class="section-title"><h2>Selected work</h2>${layoutTools}</div>
+    ${gallery(projects.filter(p=>p.featured))}
+    ${more('/projects/','View all projects')}</section>
+    <section class="block split" id="experience"><div><h2>Experience</h2>${more('/experience/','View full experience')}</div><div>${experience.map(e=>`<details><summary><span>${e.company}<small>${e.role}</small></span><span class="mono">${e.date}</span>${icon('plus')}</summary><p>${e.body}</p>${more('/experience/#'+e.id,'More about this role')}</details>`).join('')}</div></section>
+    <section class="block split" id="about"><div><h2>About me</h2>${more('/about/','More about me')}</div><div class="bio">
+    <p>I’m a computer science student at Georgia Tech studying artificial intelligence and systems &amp; architecture. I grew up in Fort Collins, Colorado, where I spent four years building competition robots with the Highlanders.</p>
+    <p>I like problems where I can see what the software gets wrong. On the field, that might be a robot drifting off its path. At Cortex, it’s a search result that misses the one paper a researcher needs.</p>
+    </div></section>`;
 }
 
 export function build() {
@@ -99,14 +167,18 @@ export function build() {
     pages.push(origin+path);
     write(path.slice(1)+'index.html',layout(path,title,description,body,resume));
   }
-  page('/','Rishabh Kapoor — Software, AI and Robotics','Georgia Tech computer science student building AI search tools, autonomous robots and systems software. Explore selected engineering projects and experience.',home(optional('portrait.webp')));
+  page('/','Rishabh Kapoor — Software, AI and Robotics','Georgia Tech computer science student building AI search tools, autonomous robots and systems software. Explore selected engineering projects and experience.',home());
+  page('/projects/','Projects — Rishabh Kapoor','Browse software, AI, robotics and hardware projects by Rishabh Kapoor.',projectPage());
+  page('/experience/','Experience — Rishabh Kapoor','Engineering at Cortex and Neaera Consulting, Rubik Pi 3 testing, robotics leadership and STEM mentoring.',careerPage());
+  page('/about/','About — Rishabh Kapoor','Georgia Tech computer science, Colorado robotics, STEM outreach, press coverage and honors.',aboutPage());
   projects.forEach((p,i)=>{
     const next=projects[(i+1)%projects.length];
     page('/projects/'+p.id+'/',p.title+' — Rishabh Kapoor',p.summary,`<article>
-    <a class="textlink" href="/#projects">${icon('back')} All projects</a>
+    <a class="textlink" href="/projects/">${icon('back')} All projects</a>
     <div class="mono">${p.category} &nbsp; / &nbsp; ${p.year}</div><h1>${p.title}</h1><p class="lead">${p.summary}</p>
-    ${p.video ? `<div class="video"><button data-demo="${p.video}" aria-label="Load Synesthesia demo on YouTube">${cover(p.id)}<span>${icon('play')} Play demo on YouTube</span></button></div>` : `<div class="cover">${cover(p.id)}</div>`}
-    <div class="study"><aside><div class="mono">My role</div><p>${p.role}</p><div class="mono">Tools</div><p>${p.tools}</p>${p.url?external(p.url,p.link):''}</aside>
+    ${p.id==='hexam'?`<a class="primary launch" href="${p.url}">${p.link} ${icon('arrow')}</a>`:''}
+    ${p.video ? `<div class="video"><button data-demo="${p.video}" data-title="${p.title}" aria-label="Load ${p.title} demo on YouTube">${cover(p.id)}<span>${icon('play')} Play demo on YouTube</span></button></div>` : `<div class="cover">${cover(p.id)}</div>`}
+    <div class="study"><aside><div class="mono">My role</div><p>${p.role}</p><div class="mono">Tools</div><p>${p.tools}</p>${p.url&&p.id!=='hexam'?external(p.url,p.link):''}${p.repo?external(p.repo,'View source'):''}</aside>
     <div>${p.sections.map(([title,content])=>`<section><h2>${title}</h2>${content.split('|').map(line=>`<p>${line}</p>`).join('')}</section>`).join('')}</div></div>
     <a class="next" href="/projects/${next.id}/"><span class="mono">Next project</span>${next.title} ${icon('right')}</a></article>`);
   });
@@ -114,5 +186,6 @@ export function build() {
   write('sitemap.xml',`<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages.map(url=>`<url><loc>${url}</loc></url>`).join('')}</urlset>`);
   write('robots.txt', 'User-agent: *\nAllow: /\nSitemap: '+origin+'/sitemap.xml\n');
   write('.nojekyll','');
+  return pages.map(url=>new URL(url).pathname.slice(1));
 }
 if (resolve(process.argv[1])===fileURLToPath(import.meta.url)) build();

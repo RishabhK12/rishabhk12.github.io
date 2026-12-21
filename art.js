@@ -2,6 +2,23 @@
 export function cover(id){
   const each=(n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join('');
   const svg=content=>`<svg aria-hidden="true" viewBox="0 0 760 400" xmlns="http://www.w3.org/2000/svg">${content}</svg>`;
+  if(id==='rxmind')return svg(`<defs>
+    <linearGradient id="rx" x2="1" y2="1"><stop stop-color="#123f52"/><stop offset="1" stop-color="#007d83"/></linearGradient>
+    </defs><path fill="url(#rx)" d="M0 0h760v400H0z"/>
+    <g fill="none" stroke="#83e6d7" opacity=".25">${each(18,i=>`<path d="M-20 ${90+i*11}C200 ${290+i*14} 220 ${180-i*7} 430 ${210+i*7} S610 ${65-i*6} 780 ${60+i*21}"/>`)}</g>
+    <rect x="216" y="151" width="98" height="98" rx="26" fill="#d7fff4"/>
+    <path fill="#00757a" d="M255 169h20v21h21v20h-21v21h-20v-21h-21v-20h21Z"/>
+    <text x="338" y="222" font-family="Space,sans-serif" font-weight="700" font-size="68" fill="white" letter-spacing="-4">RxMind</text>`);
+  if(id==='rubik-pi')return svg(`<path d="M0 0h760v400H0z" fill="#191521"/>
+    <g transform="translate(380 200) rotate(-12)" fill="none" stroke="#ff9969">
+    ${each(4,i=>`<g transform="rotate(${90*i})">${each(14,j=>{
+      const x=(j-6.5)*13;
+      return `<path opacity=".55" d="M${x} -100v-${35+j%3*22}l${x*1.2} -68v-260"/><path stroke-width="6" d="M${x} -100v-14"/>`;
+    })}</g>`)}
+    <rect x="-100" y="-100" width="200" height="200" rx="12" fill="#352632" stroke-width="3"/>
+    <rect x="-82" y="-82" width="164" height="164" rx="8" fill="#201a28"/>
+    <circle cx="-65" cy="-65" r="5" fill="#ff9969"/>
+    <text text-anchor="middle" y="15" fill="#ffd6b9" stroke="none" font-family="Plex,monospace" font-size="46">NPU</text></g>`);
   if(id==='cortex'){
     return svg(`<defs><radialGradient id="space"><stop stop-color="#4636b1"/><stop offset=".6" stop-color="#221961"/><stop offset="1" stop-color="#100f2c"/></radialGradient>
     <radialGradient id="star"><stop stop-color="#fff"/><stop offset=".2" stop-color="#cbb8ff"/><stop offset="1" stop-color="#7954ff" stop-opacity="0"/></radialGradient></defs>

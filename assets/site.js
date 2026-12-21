@@ -38,8 +38,34 @@ if(get('projects')){
   }
   layout('grid');
   for(const id of ['grid','list'])get(id).onclick=()=>layout(id);
-  import('./sim.js');
+  const filters=Array.from(document.querySelectorAll('[data-category]'));
+  const cards=Array.from(document.querySelectorAll('[data-tags]'));
+  function filter(tag){
+    let count=0;
+    for(const card of cards){
+      card.hidden=tag!=='All' && !card.dataset.tags.split('|').includes(tag);
+      if(!card.hidden)count++;
+    }
+    for(const f of filters)f.setAttribute('aria-pressed',String(f.dataset.category===tag));
+    get('matches').textContent=`${count} ${count===1?'project':'projects'} shown`;
+  }
+  if(filters.length){
+    const url=new URL(location.href);
+    const active=url.searchParams.get('category');
+    filter(filters.some(f=>f.dataset.category===active)?active:'All');
+    for(const f of filters)f.onclick=()=>{
+      const tag=f.dataset.category;
+      filter(tag);
+      if(location.protocol!=='file:'){
+        if(tag==='All')url.searchParams.delete('category');
+        else url.searchParams.set('category',tag);
+        url.hash=location.hash;
+        history.replaceState(null,'',url);
+      }
+    };
+  }
 }
+if(get('sim'))import('./sim.js');
 const demo=document.querySelector('[data-demo]');
 if(demo)demo.onclick=()=>{
   const id=demo.dataset.demo;
@@ -48,7 +74,7 @@ if(demo)demo.onclick=()=>{
     return;
   }
   const video=document.createElement('iframe');
-  video.title='Synesthesia prototype demonstration';
+  video.title=demo.dataset.title+' prototype demonstration';
   video.allow='autoplay; fullscreen; picture-in-picture';
   video.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1';
   demo.replaceWith(video);
