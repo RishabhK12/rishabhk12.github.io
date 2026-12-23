@@ -7,14 +7,9 @@ export const categories = ['All', 'AI & ML', 'Robotics', 'Software', 'Systems', 
 export const projects = [
   {
     id: 'cortex', featured:true, tags:['AI & ML','Software'], title: 'Cortex', category: 'AI / Information retrieval', year: '2026',
-    summary: 'A shared search workspace that connects research questions to passages in papers, code, and datasets.',
-    role: 'Co-founder and CTO', tools: 'Python, React, TypeScript, hybrid search, cross-encoder reranking',
-    sections: [
-      ['Finding the right passage', 'A lab can describe the same experiment in a paper, a code repository, and a set of notes. A researcher might remember the idea but forget the file name. Another might only know a variable name. I wanted both searches to work in the same place.'],
-      ['Two ways into the same collection', 'I combined keyword search with vector retrieval. Keyword matches preserve identifiers and unusual terminology, while embeddings help find related passages that use different words.|A cross-encoder then reads the question together with each candidate passage to reorder the shortlist. That extra pass costs time, so it runs on candidates instead of the entire collection.'],
-      ['Making answers inspectable', 'Feedback from researchers shaped the file browser and how we set up chat context. I linked generated answers back to passages so someone reading a claim could open its source and check it in context.'],
-      ['Measuring search quality', 'Across three evaluation runs on a 293-file corpus, the expected result appeared in the first ten results for over 97% of queries. Median search latency ranged from 316 to 354 ms.|That measures retrieval. A generated answer can still misread a relevant document, so I also checked citation support and questions the collection couldn’t answer.']
-    ]
+    summary: 'A shared lab workspace for exploring papers, code and past discussions, with AI answers linked to the original sources.',
+    role: 'Co-founder &amp; CTO', tools: 'Python, FastAPI, React, TypeScript, PostgreSQL, ONNX, AWS',
+    url:'https://cortexspaces.com/', link:'Cortex Spaces'
   },
   {
     id: 'autonomy', featured:true, tags:['Robotics','Systems','Hardware'], title: 'FRC Autonomy', category: 'Robotics / Computer vision', year: '2022–2026',
@@ -30,26 +25,17 @@ export const projects = [
   },
   {
     id: 'hexam', featured:true, tags:['Software','Systems'], title: 'Hexam', category: 'Algorithms / Full stack', year: '2026',
-    summary: 'An exam scheduler that finds conflicts and spreads demanding exam loads across the week.',
+    summary: 'A finals planner that reschedules exams and shows which students gain breathing room and which lose it.',
     url: 'https://hexam-production.up.railway.app/', link:'Launch Hexam',
-    role: 'Full-stack developer', tools: 'CP-SAT, Kempe chains, React, TypeScript',
-    sections: [
-      ['Two kinds of bad schedules', 'Two exams at the same time make a schedule impossible for a student. Three exams within 24 hours can be technically possible and still be a miserable experience. Hexam treats those as separate problems.'],
-      ['Finding and improving a schedule', 'I used CP-SAT to reason about exam times and constraints. You can think of each exam as a node in a graph. Two exams are connected if a student takes both. Connected exams need different time slots.|A Kempe-chain move considers two slots at once. Swapping a connected group of exams between those slots can improve spacing without creating a new overlap along the edges of that group.'],
-      ['Comparing the result', 'On the schedule I evaluated, Hexam eliminated all 30 existing conflicts and reduced the number of students with three exams in 24 hours by 70.1%.|I built a dashboard to compare the baseline and proposed schedules, inspect individual student impact, and export reports. An aggregate improvement can hide a worse week for one student, so that last level of detail matters.']
-    ]
+    role: 'Full-stack developer', tools: 'Python, OR-Tools, NumPy, FastAPI, React, TypeScript',
+    repo:'https://github.com/RishabhK12/Hexam', video:'NARVMHY87U4', submission:'https://devpost.com/software/hexam'
   },
   {
     id: 'synesthesia', featured:true, tags:['AI & ML','Hardware'], title: 'Synesthesia', category: 'Embedded ML / Accessibility', year: '2026',
-    summary: 'An augmented reality prototype that turns nearby sounds into directional visual cues.',
-    role: 'Co-developer, HackGT 13', tools: 'YAMNet, Raspberry Pi Pico, ESP32, Bluetooth Low Energy',
-    url: 'https://devpost.com/software/synesthesia-b1p9r3', link: 'Watch the demo',
-    video: 'h_FfwgutDfs',
-    sections: [
-      ['What happened, and where?', 'A visual alert for a knock is useful. Knowing which side of the room to look toward makes it more useful. At HackGT, my team and I built a prototype for deaf and hard-of-hearing users that pairs a sound label with a rough direction.'],
-      ['Dividing the work', 'A Raspberry Pi Pico compares levels from three microphones. An ESP32 relays direction events to the phone over Bluetooth Low Energy. On the phone, YAMNet classifies sounds using the phone’s own microphone.|The app pairs the classification with a nearby direction event and renders a cue over the camera view. Only the direction data crosses the Bluetooth link. Audio stays local.'],
-      ['When the microphones disagree', 'Echoes, overlapping sounds, and gain differences can make a loudness comparison misleading. We used ambient calibration and an ambiguity score to avoid showing a precise direction when the signal was unclear.|Synesthesia won first place in The Shipyard at HackGT 13. It remains a prototype, with room to improve how it handles multiple sound sources.']
-    ]
+    summary: 'A microphone cap and phone show Deaf and hard-of-hearing users where sounds come from. First place in HackGT 13’s hardware track.',
+    role: 'Embedded systems &amp; ML', tools: 'MicroPython, YAMNet, ESP32, Raspberry Pi Pico, Bluetooth LE, JavaScript',
+    url:'https://devpost.com/software/synesthesia-b1p9r3', link:'View on Devpost',
+    repo:'https://github.com/RishabhK12/Synesthesia', video:'h_FfwgutDfs'
   },
   {
     id:'rxmind', title:'RxMind', category:'Mobile / Applied AI', year:'2025–2026', tags:['AI & ML','Software'],
@@ -80,15 +66,15 @@ export const projects = [
 export const experience = [
   {
     id:'cortex', company:'Cortex', role:'Co-founder &amp; CTO', date:'Sep 2026 – Present',
-    body:'I build search and collaboration tools for research teams. We launched pilots with 10 labs.',
-    detail:'I combined keyword and vector search with a cross-encoder to rank passages. I also redesigned the React workspace so researchers can choose files for a chat and trace an answer to the relevant passage.',
-    tools:['Python','React','TypeScript','RAG'], url:'/projects/cortex/',link:'Explore Cortex'
+    body:'I built a shared research workspace and deployed it on AWS. Ten labs are in the pilot program.',
+    detail:'Through Georgia Tech Startup Exchange’s Genesis program, I’ve been working on how labs pass knowledge to new members. I built the ingestion pipeline, hybrid search and React interface that takes a researcher from a question to the cited lines of code.',
+    tools:['Python','FastAPI','React','TypeScript','RAG','AWS'], url:'/projects/cortex/',link:'Explore Cortex'
   },
   {
     id:'validator', company:'Neaera Consulting', role:'Software Engineering Intern',date:'Summer 2026',
-    body:'I built a Java library that 10 transportation agencies use to validate connected-vehicle messages.',
-    detail:'Working with USDOT and Noblis, I built checks for message structure, traffic codes, and road geometry. A Spring Boot API and React editor show engineers where a message fails. I automated tests and publication to Maven Central with GitHub Actions.',
-    tools:['Java','Spring Boot','React','GitHub Actions'],url:'https://central.sonatype.com/artifact/com.neaeraconsulting/timvalidator',link:'View Java library'
+    body:'I built a Java library and Spring Boot API that validate connected vehicle advisories for a USDOT project with Noblis.',
+    detail:'I implemented checks for message structure, advisory phrases and road geometry, then built the automated test pipeline. Engineers can trace each error to a field or region. The library is available on Maven Central.',
+    tools:['Java','Spring Boot','JTS','JUnit','Maven'],url:'/experience/tim-validator/',link:'Explore the TIM Validator'
   },
   {
     id:'beta', company:'Qualcomm Rubik Pi 3 Beta Program',role:'Lead Systems Tester',date:'Aug – Dec 2025',

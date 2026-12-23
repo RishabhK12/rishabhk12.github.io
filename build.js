@@ -2,6 +2,7 @@ import {existsSync, mkdirSync, writeFileSync, cpSync, copyFileSync, rmSync} from
 import {dirname, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {projects, experience, leadership, categories, press} from './content.js';
+import {study,studies,tim} from './studies.js';
 import {cover} from './art.js';
 
 const origin = 'https://rishabhkapoor.me';
@@ -47,7 +48,7 @@ function layout(path,title,description,body,resume) {
 ${path==='/'?'<meta property="og:image" content="https://rishabhkapoor.me/assets/field.png"><meta property="og:image:alt" content="Six-wheeled rover following a blue trajectory between AprilTag landmarks">':''}
 <link rel="icon" href="/assets/rk.svg"><link rel="preload" href="/assets/space-grotesk/files/space-grotesk-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script>try{if(localStorage.theme==='light')document.documentElement.dataset.theme='light'}catch{}</script>
-<link rel="stylesheet" href="/assets/site.css"><script type="module" src="/assets/site.js"></script>
+<link rel="stylesheet" href="/assets/site.css">${body.includes('data-study=')?'<link rel="stylesheet" href="/assets/studies.css">':''}<script type="module" src="/assets/site.js"></script>
 <noscript><style>canvas,.sim-controls,.extras,.filters,.tools,#theme,#menu,.video{display:none}#nav{display:flex;position:static;box-shadow:none;border:none;background:transparent;flex-wrap:wrap;padding:0;gap:14px}header.wrap{height:auto;min-height:90px;flex-wrap:wrap;gap:10px;padding:16px 0}#nav a{padding:0}.field-still{display:block;width:100%;height:auto}</style></noscript>
 ${path==='/'?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'Person',name:'Rishabh Kapoor',url:origin,sameAs:[linkedin,github],affiliation:{'@type':'CollegeOrUniversity',name:'Georgia Institute of Technology'}})}</script>`:''}
 </head><body id="top">
@@ -71,6 +72,8 @@ const layoutTools = `<div class="tools" role="group" aria-label="Project layout"
 const more = (href,text)=>`<a class="textlink more" href="${href}">${text} ${icon('right')}</a>`;
 const portrait = `<img class="portrait" src="/assets/rishabh-kapoor.jpg" width="798" height="728" alt="Rishabh Kapoor">`;
 const pageHeading = (name,intro)=>`<div class="page-heading"><h1>${name}<span>.</span></h1><p>${intro}</p></div>`;
+
+const video=(p,poster)=>`<div class="video"><button data-demo="${p.video}" data-title="${p.title}" aria-label="Load ${p.title} demo on YouTube">${poster?`<img src="${poster}" alt="Front view of the cap and its electronics" width="1400" height="788">`:cover(p.id)}<span>${icon('play')} Play demo on YouTube</span></button></div>`;
 
 function gallery(items,full=false){
   const h=full?'h2':'h3';
@@ -171,14 +174,14 @@ export function build() {
   page('/projects/','Projects — Rishabh Kapoor','Browse software, AI, robotics and hardware projects by Rishabh Kapoor.',projectPage());
   page('/experience/','Experience — Rishabh Kapoor','Engineering at Cortex and Neaera Consulting, Rubik Pi 3 testing, robotics leadership and STEM mentoring.',careerPage());
   page('/about/','About — Rishabh Kapoor','Georgia Tech computer science, Colorado robotics, STEM outreach, press coverage and honors.',aboutPage());
+  page('/experience/tim-validator/','TIM Validator — Rishabh Kapoor',tim.summary,study(tim,null,icon,video));
   projects.forEach((p,i)=>{
     const next=projects[(i+1)%projects.length];
-    page('/projects/'+p.id+'/',p.title+' — Rishabh Kapoor',p.summary,`<article>
+    page('/projects/'+p.id+'/',p.title+' — Rishabh Kapoor',p.summary,studies[p.id]?study(p,next,icon,video):`<article>
     <a class="textlink" href="/projects/">${icon('back')} All projects</a>
     <div class="mono">${p.category} &nbsp; / &nbsp; ${p.year}</div><h1>${p.title}</h1><p class="lead">${p.summary}</p>
-    ${p.id==='hexam'?`<a class="primary launch" href="${p.url}">${p.link} ${icon('arrow')}</a>`:''}
-    ${p.video ? `<div class="video"><button data-demo="${p.video}" data-title="${p.title}" aria-label="Load ${p.title} demo on YouTube">${cover(p.id)}<span>${icon('play')} Play demo on YouTube</span></button></div>` : `<div class="cover">${cover(p.id)}</div>`}
-    <div class="study"><aside><div class="mono">My role</div><p>${p.role}</p><div class="mono">Tools</div><p>${p.tools}</p>${p.url&&p.id!=='hexam'?external(p.url,p.link):''}${p.repo?external(p.repo,'View source'):''}</aside>
+    ${p.video ? video(p) : `<div class="cover">${cover(p.id)}</div>`}
+    <div class="study"><aside><div class="mono">My role</div><p>${p.role}</p><div class="mono">Tools</div><p>${p.tools}</p>${p.url?external(p.url,p.link):''}${p.repo?external(p.repo,'View source'):''}</aside>
     <div>${p.sections.map(([title,content])=>`<section><h2>${title}</h2>${content.split('|').map(line=>`<p>${line}</p>`).join('')}</section>`).join('')}</div></div>
     <a class="next" href="/projects/${next.id}/"><span class="mono">Next project</span>${next.title} ${icon('right')}</a></article>`);
   });

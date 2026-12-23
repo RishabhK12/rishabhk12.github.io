@@ -16,7 +16,8 @@ Static HTML, CSS and JavaScript. Node 20 or newer builds the site without an ins
 - The `featured` flag controls homepage selection. Project tags drive the filters on `/projects/`. Edit the timeline and coverage links in `content.js`. The portfolio pages and case studies are included automatically in the sitemap and offline preview.
 - Edit layout and homepage text in `build.js`, project illustrations in `art.js`, and styles in `assets/site.css`. Fonts are local Latin subsets of Space Grotesk and IBM Plex Mono with their licenses.
 - `assets/motion.js` samples cubic paths by distance. `assets/render.js` draws a projected six-wheel rover. `assets/sim.js` handles input, timing, and the expanded view. The field, tag patterns, readings and uncertainty are illustrative. The robot does not run the competition control stack.
-- The Synesthesia and RxMind demos load an external video only after a visitor asks for playback. The offline preview opens YouTube directly.
+- The Hexam, Synesthesia and RxMind demos load an external video only after a visitor asks for playback. The offline preview opens YouTube directly.
+- The four interactive case studies use `studies.js` for page content, `assets/labs.js` for build-time and browser rendering, and `assets/studies.js` for controls. Edit their styles in `assets/studies.css`. TIM lives at `/experience/tim-validator/`. Keep source briefs, raw reports and private data outside this repository. Use only public aggregates and synthetic examples in the site.
 
 ## Deployment
 

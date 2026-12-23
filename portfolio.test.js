@@ -4,10 +4,10 @@ import {readFileSync,existsSync} from 'node:fs';
 import {build} from './build.js';
 import {projects, categories, experience, press} from './content.js';
 import {route,plan,advance,goal,center,distance,bound} from './assets/motion.js';
+import {selectPassages,evidence,calendar,swap,chain,vote,halo,clearance,findings,road} from './assets/labs.js';
 
 test('static routes, anchors and local assets resolve',()=>{
-  build();
-  const pages=['/','/projects/','/experience/','/about/',...projects.map(p=>'/projects/'+p.id+'/'),'/404.html'];
+  const pages=[...build().map(folder=>'/'+folder),'/404.html'];
   const source=path=>readFileSync('dist'+path+(path.endsWith('/')?'index.html':''),'utf8');
   for(const path of pages){
     const html=source(path);
@@ -48,6 +48,90 @@ test('homepage stays curated while the new pages expose the full portfolio',()=>
   for(const url of Object.values(press))assert.ok(about.includes(url));
   assert.ok(readFileSync('dist/projects/rxmind/index.html','utf8').includes(press.rxmind));
   assert.ok(readFileSync('dist/projects/hexam/index.html','utf8').includes('https://hexam-production.up.railway.app/'));
+});
+
+test('technical pages render without scripts and TIM is discoverable from the internship',()=>{
+  const read=path=>readFileSync('dist/'+path,'utf8');
+  assert.match(read('experience/index.html'),/id="validator"[\s\S]*?href="\/experience\/tim-validator\/"/);
+  assert.doesNotMatch(read('index.html'),/10 transportation agencies|studies\.css/);
+  for(const [route,example] of [
+    ['projects/cortex','Evidence missing'],['projects/hexam','155 pts'],
+    ['projects/synesthesia','120.0°'],['experience/tim-validator','Corridor fails']
+  ]){
+    const page=read(route+'/index.html');
+    assert.ok(read('sitemap.xml').includes('/'+route+'/</loc>'));
+    assert.ok(page.includes(example));
+    assert.match(page,/class="flow"/);
+    assert.match(page,/aria-live="polite"/);
+    assert.doesNotMatch(page,/Portfolio-Resources|Portfolio-Brief|<iframe|[A-Z]:\\Users/i);
+  }
+});
+
+test('project media is local, user-initiated and scoped to the matching page',()=>{
+  const study=id=>readFileSync('dist/projects/'+id+'/index.html','utf8');
+  const syn=study('synesthesia');
+  for(const id of ['name','knock','scooter']){
+    const video=syn.match(new RegExp('<video [^>]*aria-labelledby="scene-'+id+'"[^>]*>'))?.[0];
+    assert.ok(video?.includes('src="/assets/studies/ar-'+id+'.mp4"'));
+    assert.match(video,/controls muted playsinline preload="metadata"/);
+    assert.doesNotMatch(video,/autoplay/);
+    assert.ok(syn.includes('id="scene-'+id+'"'));
+  }
+  for(const angle of ['front','side'])assert.ok(syn.includes('/assets/studies/cap-'+angle+'.jpg'));
+  assert.match(study('cortex'),/href="\/assets\/studies\/cortex-lab\.png"/);
+  assert.doesNotMatch(readFileSync('dist/index.html','utf8'),/assets\/studies\//);
+});
+
+test('TIM sample reports errors independently and preserves skipped-check warnings',()=>{
+  assert.match(findings(),/Rejected[\s\S]+Edges touch/);
+  assert.match(findings(399),/<h3>Valid<\/h3>/);
+  assert.match(findings(399,true,true),/Valid with a warning[\s\S]+No codes to check/);
+  assert.match(findings(401,false,true),/Rejected[\s\S]+Missing timestamp[\s\S]+No codes to check[\s\S]+Edges overlap/);
+  assert.match(findings(801),/Turn too wide/);
+});
+
+test('Cortex keeps file hits separate from support and respects the passage limit',()=>{
+  assert.deepEqual(selectPassages(false,7),[1,2,3]);
+  assert.deepEqual(selectPassages(true,7),[1,2,3,4,5,6,7]);
+  assert.match(evidence(true,7),/Open citation/);
+  assert.doesNotMatch(evidence(true,6),/Open citation/);
+  assert.match(evidence(true,6),/File found · Evidence missing/);
+});
+
+test('Hexam calendars have opposite outcomes and a legal swap can cost more',()=>{
+  assert.match(calendar(0,0),/155 pts/);
+  assert.match(calendar(0,1),/>0 pts/);
+  assert.match(calendar(1,0),/>0 pts/);
+  assert.match(calendar(1,1),/155 pts/);
+  assert.equal(swap(1).clashes,3);
+  assert.deepEqual(swap(2).periods,[1,0,1,0]);
+  assert.equal(swap(2).clashes,0);
+  assert.match(chain(2),/20,465/);
+});
+
+test('Synesthesia handles uncertain bearings, rear votes and rotation',()=>{
+  assert.equal(vote([0,1,0]).bearing,120);
+  assert.equal(vote([0,1,0],true).bearing.toFixed(2),'134.46');
+  assert.equal(vote([1,1,1],true).separation.toFixed(3),'0.104');
+  assert.equal(vote([1,1,1],true).bearing,null);
+  assert.equal(vote([0,0,0],true).bearing,null);
+  assert.equal(vote([1,0,0],false,true).bearing,null);
+  assert.match(halo(0,90),/Ahead/);
+  assert.match(halo(2),/No direction/);
+});
+
+test('TIM distinguishes measured presets from calculated widths and tests exact contact',()=>{
+  for(const cm of [300,399,400,401,500,801]){
+    const {measured,bends,valid}=clearance(cm);
+    assert.ok(measured);
+    assert.equal(bends,cm!==801);
+    assert.equal(valid,[300,399].includes(cm));
+  }
+  assert.equal(clearance(800).bends,true);
+  assert.match(road(399),/1 cm clear/);
+  assert.match(road(400),/Contact/);
+  assert.match(road(401),/1 cm overlap/);
+  assert.match(road(402),/Calculated width/);
 });
 
 test('initial route and retargeting stay within the field and finish at the chosen point',()=>{

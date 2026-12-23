@@ -24,7 +24,9 @@ button{cursor:pointer;color:inherit;border:none;background:transparent;padding:0
 .mono{font:400 12px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 header,.header-actions,nav,.contact,.primary,.cta,.textlink,.section-title,.tools,.links,.bottom,.social,.tool,.checks{display:flex;align-items:center}
 header{height:82px;position:sticky;top:0;z-index:3;gap:36px}
-header::before{content:"";position:absolute;inset:0 calc((100% - 100vw)/2 + 8px);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(18px);z-index:-1}
+/* Use the page width excluding scrollbar gutters for the full-bleed header. */
+body{container-type:inline-size}
+header::before{content:"";position:absolute;inset:0;inset-inline:calc((100% - 100cqw)/2);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(18px);z-index:-1}
 nav [aria-current]{color:var(--blue)}
 .brand{margin-right:auto;display:flex;align-items:center}
 [data-theme=dark] .brand img{filter:brightness(1.5)}
@@ -253,4 +255,5 @@ aside .textlink{display:flex;margin-bottom:16px;width:fit-content}
  footer{padding:48px 0 24px}dialog #sim{padding:16px 6px 26px}.checks{gap:6px;font-size:14px}
 }
 @media(max-width:370px){#help{max-width:130px}.section-title h2{font-size:26px}.intro p{font-size:18px}}
+@media(max-width:360px){header{gap:6px}.contact{padding:0 9px;white-space:nowrap}.header-actions{gap:2px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::after,*::before{animation:none!important;transition:none!important}}
