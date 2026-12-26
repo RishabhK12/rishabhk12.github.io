@@ -66,6 +66,7 @@ if(get('projects')){
   }
 }
 if(get('sim'))import('./sim.js');
+if(document.querySelector('[data-robotics]'))import('./robotics.js');
 if(document.querySelector('[data-study]'))import('./studies.js');
 const demo=document.querySelector('[data-demo]');
 if(demo)demo.onclick=()=>{

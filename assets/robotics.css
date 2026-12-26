@@ -1,0 +1,181 @@
+[data-robotics] {padding:24px 0 10px;--curve:18px}
+[data-robotics] [hidden]{display:none}
+[data-robotics] .textlink{color:var(--blue)}
+[data-robotics] .textlink:hover{color:var(--ink)}
+[data-robotics] p{font-size:17px;line-height:1.65}
+.fr-top,.fr-pair,.fr-index{display:grid;grid-template-columns:minmax(0, .84fr) minmax(0,1.16fr);gap:6%;align-items:center}
+.fr-top{padding:clamp(28px,3vw,54px) 0 clamp(52px,5vw,80px)}
+.fr-top h1{font-size:clamp(58px,7.15vw,108px);line-height:1;letter-spacing:-.065em;margin:23px 0}
+.fr-back+.fr-top h1{font-size:clamp(51px,5.75vw,92px)}
+.fr-top p{font:400 clamp(19px,1.65vw,25px)/1.45 var(--display);letter-spacing:-.03em;max-width:38ch}
+.fr-actions{display:flex;gap:16px 28px;flex-wrap:wrap;margin-top:26px}
+.fr-top .fr-actions{align-items:center}
+.fr-top .fr-actions a:first-child{padding:15px 19px;color:white;background:var(--solid);border-radius:10px;gap:15px}
+.fr-top .fr-actions a:first-child:hover{background:#143bcd}
+.fr-film,.fr-photo{display:block;position:relative;overflow:hidden;border-radius:var(--curve);background:var(--soft)}
+.fr-film{aspect-ratio:16/9;color:white;isolation:isolate}
+.fr-film img,.fr-photo img,.fr-seasons img{width:100%;height:100%;display:block;object-fit:cover;transition:transform .4s}
+.fr-film:hover img,.fr-photo:hover img{transform:scale(1.035)}
+.fr-film:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 49%,#070c1599 79%,#050b17f0);z-index:1}
+.fr-play{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center;background:#08112399;backdrop-filter:blur(10px);border:1px solid #ffffff90;width:clamp(48px,4.3vw,66px);aspect-ratio:1;transition:background .2s}
+.fr-play svg{fill:white;margin-left:3px;width:42%;height:auto}
+.fr-film:hover .fr-play{background:var(--solid)}
+.fr-film-title{position:absolute;bottom:0;left:0;right:0;display:flex;align-items:end;justify-content:space-between;padding:4%;gap:8px;z-index:2}
+.fr-film-title strong{display:block;font:600 clamp(17px,1.55vw,24px)/1.2 var(--display);letter-spacing:-.025em}
+.fr-film-title .mono{color:white;font-size:11px}
+.fr-film-title>small{padding:3px 7px;background:#040b16aa;border-radius:5px}
+.fr-reel{position:relative}
+.fr-frames{display:grid;gap:12px}
+.fr-frames .fr-photo{aspect-ratio:16/9}
+.fr-frames .fr-photo img,.fr-seasons img[src$="/iceman-cover.webp"]{object-position:50% 42%}
+.fr-thumbs,.fr-years{display:flex;gap:10px;margin-top:14px}
+.fr-thumbs button{width:min(22%,108px);aspect-ratio:16/9;border-radius:8px;opacity:.65;position:relative}
+.fr-thumbs button:hover,.fr-thumbs [aria-pressed=true]{opacity:1}
+.fr-thumbs button[aria-pressed=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--blue)}
+.fr-thumbs img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.fr-thumbs svg{position:absolute;right:5px;bottom:5px;width:18px;height:18px;padding:4px;border-radius:50%;background:#081123bf;color:white;fill:currentColor}
+.fr-years button{flex:1;min-height:44px;border:1px solid var(--line);border-radius:9px;font:600 16px var(--display)}
+.fr-years button:hover{border-color:var(--blue)}
+.fr-years button[aria-pressed=true]{background:var(--solid);border-color:var(--solid);color:white}
+.fr-films{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.fr-stats{border-block:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);margin:0;padding:30px 0}
+.fr-stats div{display:flex;flex-direction:column-reverse;justify-content:flex-end;padding:0 0 0 3vw;border-left:1px solid var(--line)}
+.fr-stats div:first-child{padding-left:0;border:0}
+.fr-stats dt{color:var(--body);font-size:15px}
+.fr-stats dd{font:600 clamp(36px,3.5vw,56px)/1 var(--display);letter-spacing:-.06em;margin:0 0 9px}
+.fr-block,.fr-pair{border-top:1px solid var(--line);padding:clamp(54px,6vw,86px) 0}
+.fr-stats+.fr-block{border-top:0}
+.fr-block>h2{margin-bottom:32px}
+.fr-seasons,.fr-twins,.fr-mosaic,.fr-photos,.fr-shorts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px}
+.fr-seasons img{aspect-ratio:1.9;height:auto;border-radius:var(--curve)}
+.fr-seasons h3,.fr-index a{display:flex;align-items:center;gap:20px}
+.fr-seasons h3{margin:6px 0 10px}
+.fr-seasons svg,.fr-index svg{margin-left:auto}
+.fr-seasons .mono{color:var(--blue);margin-top:21px}
+.fr-seasons a:hover h3,.fr-index a:hover{color:var(--blue)}
+.fr-seasons p{max-width:54ch}
+.fr-seasons{row-gap:48px}
+.fr-results{display:grid;grid-template-columns:1fr 1fr;gap:6%}
+.fr-results h3{color:var(--blue);font-size:14px}
+.fr-results dl{margin:14px 0 0}
+.fr-results dl div{border-top:1px solid var(--line);padding:16px 0}
+.fr-results dt{font:600 20px/1.3 var(--display);letter-spacing:-.035em}
+.fr-results dd{margin:5px 0 0;color:var(--body);display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 14px}
+.fr-results strong{font:600 16px var(--display);color:var(--blue)}
+.fr-note{display:flex;align-items:center;gap:26px;margin-top:26px;max-width:820px}
+.fr-note .fr-photo{flex:0 0 27%;aspect-ratio:1.5}
+.fr-wide{display:grid;grid-template-columns:1fr 1.45fr;gap:14px}
+.fr-wide .fr-photo:nth-child(3){grid-column:2;grid-row:1/3}
+.fr-wide .fr-photo{aspect-ratio:2.22}
+.fr-wide .fr-photo:nth-child(3){aspect-ratio:auto;min-height:0}
+.fr-wide img{position:absolute}
+.fr-index{align-items:start}
+.fr-index p{max-width:34ch;margin-top:20px}
+.fr-index a.fr-photo{margin:24px 0 0;width:min(100%,360px);aspect-ratio:1.5;padding:0;border:0}
+.fr-index .fr-photo img{object-position:50% 17%}
+.fr-copy summary{font-size:18px;justify-content:space-between}
+.fr-index a{padding:20px 0;border-bottom:1px solid var(--line);font:600 23px/1.25 var(--display);letter-spacing:-.04em}
+.fr-index a:first-child{padding-top:0}
+.fr-index .mono{color:var(--blue)}
+.fr-index small{display:block;font:15px/1.5 Arial,sans-serif;color:var(--body);margin-top:4px;letter-spacing:0}
+.fr-copy h2{margin:18px 0 22px}
+.fr-copy p+p,.fr-copy p+.textlink{margin-top:17px}
+.fr-twins{gap:12px}
+.fr-twins .fr-photo{aspect-ratio:3/4}
+#leadership .fr-twins img{object-position:60% 50%}
+.fr-photo{cursor:zoom-in}
+.fr-photo>svg{position:absolute;right:10px;top:10px;background:#09122299;color:white;padding:7px;border-radius:7px;width:32px;height:32px}
+.fr-pair>div>.fr-photo{aspect-ratio:4/3}
+.fr-photos,.fr-shorts{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.fr-photos .fr-photo{aspect-ratio:4/3}
+.fr-shorts .fr-film{aspect-ratio:9/16}
+.fr-shorts{max-width:970px;margin:auto}
+.fr-intro{max-width:67ch;margin:-12px 0 26px}
+.fr-mosaic{grid-template-columns:2fr 1fr 1fr;gap:12px}
+.fr-mosaic a:first-child,.fr-mosaic a:nth-child(2){grid-row:span 2}
+.fr-mosaic a:nth-child(n+3){aspect-ratio:3/2}
+.fr-mosaic a{min-height:0}
+.fr-mosaic img{position:absolute}
+.fr-panel{background:var(--panel);border:1px solid var(--line);padding:clamp(20px,2.8vw,40px);border-radius:var(--curve);margin:0}
+.fr-panel figcaption,.fr-panel h3{font:600 clamp(23px,2vw,32px)/1.2 var(--display);letter-spacing:-.04em;margin-bottom:8px}
+.fr-panel p{font-size:15px}
+.fr-panel p.mono{font-size:11px}
+.fr-bar-chart{margin:21px 0;font-size:15px}
+.fr-bar-chart b,.fr-panel output{float:right;font-family:var(--mono);color:var(--blue)}
+.fr-bar-chart i{display:block;background:var(--muted);border-radius:4px;height:8px;margin-top:8px}
+.fr-bar-chart:last-of-type i{background:var(--blue)}
+.fr-panel svg{width:100%;display:block;margin:15px 0}
+.fr-inputs{margin-top:22px}
+.fr-panel input{accent-color:var(--solid)}
+.fr-panel input[type=range]{width:100%;margin:12px 0 15px;cursor:pointer}
+.fr-panel input[type=checkbox]{width:18px;height:18px;vertical-align:middle;margin:0 8px 2px 0}
+.fr-panel label{cursor:pointer}
+.fr-panel fieldset{border:0;padding:0;margin:22px 0}
+.fr-panel legend{color:var(--body);margin-bottom:12px}
+.fr-panel fieldset label{display:block;padding:10px 0}
+.fr-panel h3{margin-top:15px}
+#miss,#readiness p{color:var(--blue);font:14px/1.6 var(--mono);margin-top:20px}
+#fr-viewer{width: min(1100px,94vw);background:#070b12;color:white}
+.fr-stage{display:grid;place-items:center}
+.fr-stage :is(img,video){display:block;max-height:75dvh;width:100%;object-fit:contain}
+.fr-stage video{height:min(75dvh,60vw)}
+.fr-stage iframe{border:none;width:100%;aspect-ratio:16/9;max-height:72dvh}
+.fr-watch{display:flex;align-items:center;gap:5px;color:#abc1ff;font:600 15px var(--display);margin-right:10px}
+.fr-watch:hover{text-decoration:underline}
+.fr-watch .i{width:16px}
+.fr-bar{display:flex;align-items:center;padding:10px 16px;gap:6px}
+.fr-bar span{margin-right:auto;font:600 17px/1.35 var(--display)}
+.fr-bar button{flex-shrink:0}
+.fr-bar .close{display:block}
+.fr-bar button:hover{background:#222e45}
+@media(max-width:1050px){
+ .fr-top,.fr-pair,.fr-index{gap:4%}
+ .fr-top .fr-actions{gap:14px}
+ .fr-top .textlink{font-size:15px}
+ .fr-top .fr-actions a:first-child{padding:12px}
+}
+@media(max-width:800px){
+ [data-robotics]{padding-top:12px;--curve:13px}
+ .fr-top,.fr-pair,.fr-index{grid-template-columns:100%;gap:30px}
+ .fr-top h1,.fr-back+.fr-top h1{font-size:clamp(44px,12vw,78px);margin:15px 0 18px}
+ .fr-top p,.fr-index p{max-width:54ch}
+ .fr-top{padding-bottom:32px}
+ .fr-top .fr-actions{margin-top:22px}
+ .fr-stats div{padding-left:12px}
+ .fr-stats dt{font-size:14px}
+ .fr-bar{padding:8px;gap:0}
+ .fr-bar span{font-size:14px}
+ .fr-stage video{height:68dvh}
+ .fr-shorts,.fr-photos{gap:10px}
+ .fr-shorts .fr-film-title>small{display:none}
+ .fr-shorts .fr-film-title{padding:9px}
+}
+@media(max-width:600px){
+ .fr-films{grid-template-columns:100%;gap:18px}
+ .fr-bar{flex-wrap:wrap}
+ .fr-bar span{flex:1;min-width:0}
+ .fr-bar .fr-watch{order:1;width:100%;min-height:36px}
+ [data-robotics] p:not(.mono){font-size:16px}
+ [data-robotics] .fr-top p{font-size:19px}
+ .fr-stats{grid-template-columns:1fr 1fr;gap:25px 0}
+ .fr-stats div{padding:0 12px 0 19px;justify-content:start}
+ .fr-stats div:nth-child(odd){padding-left:0;border:0}
+ .fr-results,.fr-wide{grid-template-columns:1fr;gap:16px}
+ .fr-wide .fr-photo:nth-child(3){grid-area:auto;aspect-ratio:1.5}
+ .fr-note{display:grid;gap:16px}
+ .fr-note .fr-photo{max-width:356px}
+ .fr-stats dt{min-height:2.9em;line-height:1.4}
+ .fr-seasons{grid-template-columns:100%;gap:32px}
+ .fr-seasons .mono{margin-top:15px}
+ .fr-block>h2{margin-bottom:22px}
+ .fr-mosaic{grid-template-columns:1fr 1fr;gap:7px}
+ .fr-mosaic a:first-child{grid-column:span 2;aspect-ratio:4/3}
+ .fr-shorts,.fr-photos{grid-template-columns:1fr 1fr}
+ .fr-shorts .fr-film:first-child,.fr-photos a:first-child{grid-column:span 2;aspect-ratio:16/10}
+ .fr-shorts .fr-film-title strong{font-size:15px}
+ .fr-film-title .mono{font-size:10px}
+ .fr-top .fr-actions a:first-child{gap:7px}
+ .fr-top .textlink{font-size:14px;gap:5px}
+ .fr-actions{gap:15px}
+ .fr-index a{font-size:21px;gap:14px}
+}

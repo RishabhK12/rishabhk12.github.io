@@ -13,15 +13,8 @@ export const projects = [
   },
   {
     id: 'autonomy', featured:true, tags:['Robotics','Systems','Hardware'], title: 'FRC Autonomy', category: 'Robotics / Computer vision', year: '2022–2026',
-    summary: 'Localizing a competition robot with AprilTags and wheel odometry, then guiding it through autonomous routines.',
-    role: 'Programming lead, Highlanders FRC Team 4499', tools: 'OpenCV, AprilTags, Kalman filtering, Catmull–Rom splines',
-    url: 'https://www.thebluealliance.com/team/4499/2025', link: 'Team and match videos',
-    sections: [
-      ['Where is the robot?', 'Wheel encoders tell us how far the wheels turned. If they slip, the robot’s estimate can drift even when the encoder readings look perfectly reasonable. A field camera observation gives us a second way to locate the robot.'],
-      ['Combining motion and vision', 'I built an OpenCV pipeline that used AprilTags at known field locations. The position of a tag in the image, the camera mounting geometry, and the field map let us estimate where the robot was.|I fused those observations with wheel odometry using a Kalman filter. Between camera updates, the robot could keep tracking its motion. When a tag came into view, a trusted observation could correct accumulated drift.'],
-      ['From waypoints to a routine', 'I used Catmull–Rom splines to draw smooth paths through waypoints. A state machine coordinated the sequence of maneuvers, giving us distinct steps to test when a routine failed.|Our team earned the Autonomous Award in the Newton Division at the 2025 FIRST Championship.'],
-      ['Try it on the field', 'The <a href="/#sim">homepage simulator</a> illustrates the same ideas with a simplified motion model. Set a goal and watch the planned path turn solid as the robot moves. Use the controls below the field to toggle landmark readings and the uncertainty ellipse.']
-    ]
+    summary: 'How I used AprilTags, wheel odometry and path following to guide a competition robot through a scoring run.',
+    role: 'Programming lead, Highlanders FRC Team 4499', tools: 'OpenCV, AprilTags, Kalman filtering, Java'
   },
   {
     id: 'hexam', featured:true, tags:['Software','Systems'], title: 'Hexam', category: 'Algorithms / Full stack', year: '2026',
@@ -101,7 +94,7 @@ export const leadership = [
     id:'highlanders',company:'The Highlanders · FRC 4499',role:'Programming and Scouting Lead',date:'2022 – 2026',
     body:'I led software integration and testing on a team of more than 30 students. We earned the Autonomous Award in the Newton Division at the 2025 FIRST Championship.',
     detail:'I fused camera observations with wheel odometry to track our robot during matches. Off the field, I built a scouting app that more than 20 teams across four countries used to plan match strategy.',
-    tools:['OpenCV','Python','React'],url:'/projects/autonomy/',link:'Explore the autonomy stack'
+    tools:['Java','OpenCV','Python'],url:'/robotics/',link:'Explore four seasons of robotics'
   },
   {
     id:'mentoring',company:'STEM outreach',role:'Robotics mentor and instructor',date:'2022 – Present',

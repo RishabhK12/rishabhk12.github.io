@@ -50,6 +50,20 @@ test('homepage stays curated while the new pages expose the full portfolio',()=>
   assert.ok(readFileSync('dist/projects/hexam/index.html','utf8').includes('https://hexam-production.up.railway.app/'));
 });
 
+test('About and Synesthesia share the HackGT photo and keep gallery images off the homepage',()=>{
+  const about=readFileSync('dist/about/index.html','utf8');
+  const project=readFileSync('dist/projects/synesthesia/index.html','utf8');
+  for(const page of [about,project]){
+    assert.match(page,/<img [^>]*loading="lazy"[^>]*src="\/assets\/studies\/hackgt-winners\.webp"[^>]*alt="[^"]+"/);
+  }
+  assert.match(about,/id="campus".*?href="\/projects\/synesthesia\/"/s);
+  assert.match(project,/id="hackgt".*?First place in The Shipyard/s);
+  for(const name of ['campus','maroon-bells','volleyball','rockies']){
+    assert.ok(about.includes('src="/assets/about/'+name+'.webp"'));
+  }
+  assert.doesNotMatch(readFileSync('dist/index.html','utf8'),/assets\/about\/|hackgt-winners/);
+});
+
 test('technical pages render without scripts and TIM is discoverable from the internship',()=>{
   const read=path=>readFileSync('dist/'+path,'utf8');
   assert.match(read('experience/index.html'),/id="validator"[\s\S]*?href="\/experience\/tim-validator\/"/);
@@ -80,6 +94,81 @@ test('project media is local, user-initiated and scoped to the matching page',()
   for(const angle of ['front','side'])assert.ok(syn.includes('/assets/studies/cap-'+angle+'.jpg'));
   assert.match(study('cortex'),/href="\/assets\/studies\/cortex-lab\.png"/);
   assert.doesNotMatch(readFileSync('dist/index.html','utf8'),/assets\/studies\//);
+});
+
+test('robotics seasons and autonomy share a local, on-demand media viewer',()=>{
+  const html=route=>readFileSync('dist/'+route+'index.html','utf8');
+  const sitemap=readFileSync('dist/sitemap.xml','utf8');
+  const hub=html('robotics/');
+  assert.match(html(''),/href="\/robotics\/"/);
+  assert.match(html('experience/'),/href="\/robotics\/"/);
+  assert.doesNotMatch(html(''),/robotics\.css|\/assets\/robotics\//);
+  for(const route of ['robotics/','robotics/rebuilt/','robotics/reefscape/','robotics/crescendo/','robotics/charged-up/','projects/autonomy/']){
+    const page=html(route);
+    assert.ok(sitemap.includes('/'+route+'</loc>'));
+    assert.match(page,/id="fr-viewer"/);
+    assert.match(page,/data-media="video" href="\/assets\/robotics\/.+?\.mp4"/);
+    assert.doesNotMatch(page,/<video|autoplay|Portfolio-Resources|\.mov"/i);
+    for(const [,file] of page.matchAll(/href="(\/assets\/robotics\/[^"]+\.mp4)"/g)){
+      const data=readFileSync('dist'+file);
+      assert.equal(data.toString('ascii',4,8),'ftyp');
+      assert.ok(data.indexOf('moov')>0 && data.indexOf('moov')<data.indexOf('mdat'));
+      assert.ok(page.includes(file.replace('.mp4','.webp')));
+    }
+  }
+  assert.match(hub,/href="\/robotics\/rebuilt\/#control"/);
+  assert.match(hub,/href="\/robotics\/reefscape\/"/);
+  assert.match(html('robotics/rebuilt/'),/id="shot-demo"/);
+  assert.match(html('robotics/reefscape/'),/33 placement attempts/);
+});
+
+test('Fossil Ridge education lists honors and athletics without dates',()=>{
+  const about=readFileSync('dist/about/index.html','utf8');
+  const school=about.split('<h3>Fossil Ridge High School</h3>')[1].split('</section>')[0];
+  assert.doesNotMatch(school,/\b(?:19|20)\d{2}\b/);
+  assert.match(school,/Salutatorian.*varsity tennis.*executive officer of the Science National Honor Society.*Mu Alpha Theta.*National Honor Society.*Computer Science Honors Society/s);
+  assert.equal(about.match(/varsity tennis/gi).length,1);
+});
+
+test('Charged Up opens on the season card photo and keeps both videos',()=>{
+  const hub=readFileSync('dist/robotics/index.html','utf8');
+  const page=readFileSync('dist/robotics/charged-up/index.html','utf8');
+  assert.match(hub,/href="\/robotics\/charged-up\/">\s*<img src="\/assets\/robotics\/iceman-cover\.webp"/);
+  assert.match(page,/class="fr-frames"><a class="fr-photo".*?iceman-cover\.webp.*?iceman-reveal\.webp.*?iceman\.mp4/s);
+});
+
+test('all four seasons include team results and distinguish offseason wins from finals',()=>{
+  const read=path=>readFileSync('dist/robotics/'+path+'index.html','utf8');
+  const hub=read('');
+  assert.match(hub,/Team event wins<\/dt><dd>11<\/dd>/);
+  assert.match(hub,/Programming Awards<\/dt><dd>4<\/dd>/);
+  assert.match(hub,/lead the subteam that programmed our robots/);
+  assert.doesNotMatch(hub,/\d+ regional · \d+ offseason|Autonomous Awards/);
+  for(const [slug,wins] of [['charged-up',1],['crescendo',1],['reefscape',1],['rebuilt',2]]){
+    assert.ok(hub.includes('href="/robotics/'+slug+'/"'));
+    const offseason=read(slug+'/').split('>Offseason</h3>')[1];
+    assert.equal(offseason.match(/<strong>Winner<\/strong>/g)?.length,wins);
+  }
+  const crescendo=read('crescendo/');
+  assert.match(crescendo,/Chezy Champs<\/dt><dd>Professionalism Award/);
+  assert.match(crescendo,/Kendrick Castillo Memorial Tournament<\/dt><dd><strong>Finalist/);
+  assert.ok(read('charged-up/').includes('kcmt-23.webp'));
+});
+
+test('robotics films use local previews and direct YouTube fallbacks before playback',()=>{
+  const byPage={
+    '':['4YQs-_pF3fQ','qaTfdFILWVg','XNibD0FDvJY','7HDPCyqx5L8'],
+    'charged-up/':['Zr2_x-HvMZU','MsOyfDg5ssE','a70p6TszCsg'],
+    'crescendo/':['JJHUl7pdhZU'],
+    'reefscape/':['gWr8InFugSg','71VJCdhQOJQ','1wl4HEsWtZk'],
+    'rebuilt/':['brehHKvWREg']
+  };
+  for(const [route,ids] of Object.entries(byPage)){
+    const page=readFileSync('dist/robotics/'+route+'index.html','utf8');
+    assert.doesNotMatch(page,/<iframe|src="https:\/\/(?:[^"]*youtube|i\.ytimg)/);
+    assert.deepEqual([...page.matchAll(/href="https:\/\/www\.youtube\.com\/watch\?v=([\w-]+)"/g)].map(m=>m[1]),ids);
+    if(!route)assert.match(page,/class="fr-years"[^>]*>.*2026.*2025.*2024.*2023/s);
+  }
 });
 
 test('TIM sample reports errors independently and preserves skipped-check warnings',()=>{

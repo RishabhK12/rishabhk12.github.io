@@ -211,7 +211,11 @@ function synesthesia(p,video){
       <div>${options('scene','Signal scenario',['Knock on right','No bearing','Bark + siren','Rear sensor only'])}
       <button class="turn interactive" id="turn">Turn 90° clockwise ↻</button></div></div>
       ${plot('cue','One knock matches a bearing to the right. Turn the phone to see the cue follow the source.')}
-    </div></section>`
+    </div></section>
+    <section class="duo" id="hackgt"><div>${tag('06 / HackGT 13')}<h2>First place in The Shipyard</h2>
+      <p>Our team of four won the hardware track at Georgia Tech. The question that got me started was whether I could tell a sound in front of me from one behind me. By the end of the weekend, we had a cap that could point someone toward a sound and a phone that could tell them what it was.</p>
+      <a href="${p.url}">See our HackGT submission ↗</a>
+    </div><figure class="photo"><a href="/assets/studies/hackgt-winners.webp"><img loading="lazy" width="1600" height="900" src="/assets/studies/hackgt-winners.webp" alt="The four of us on stage beneath the first-place announcement for Synesthesia at HackGT 13."></a></figure></section>`
   };
 }
 

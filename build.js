@@ -4,6 +4,7 @@ import {fileURLToPath} from 'node:url';
 import {projects, experience, leadership, categories, press} from './content.js';
 import {study,studies,tim} from './studies.js';
 import {cover} from './art.js';
+import {roboticsPages,autonomy} from './robotics.js';
 
 const origin = 'https://rishabhkapoor.me';
 const linkedin = 'https://www.linkedin.com/in/rishabh-kap/';
@@ -48,14 +49,14 @@ function layout(path,title,description,body,resume) {
 ${path==='/'?'<meta property="og:image" content="https://rishabhkapoor.me/assets/field.png"><meta property="og:image:alt" content="Six-wheeled rover following a blue trajectory between AprilTag landmarks">':''}
 <link rel="icon" href="/assets/rk.svg"><link rel="preload" href="/assets/space-grotesk/files/space-grotesk-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script>try{if(localStorage.theme==='light')document.documentElement.dataset.theme='light'}catch{}</script>
-<link rel="stylesheet" href="/assets/site.css">${body.includes('data-study=')?'<link rel="stylesheet" href="/assets/studies.css">':''}<script type="module" src="/assets/site.js"></script>
+<link rel="stylesheet" href="/assets/site.css">${body.includes('data-study=')?'<link rel="stylesheet" href="/assets/studies.css">':''}${body.includes('data-robotics')?'<link rel="stylesheet" href="/assets/robotics.css">':''}<script type="module" src="/assets/site.js"></script>
 <noscript><style>canvas,.sim-controls,.extras,.filters,.tools,#theme,#menu,.video{display:none}#nav{display:flex;position:static;box-shadow:none;border:none;background:transparent;flex-wrap:wrap;padding:0;gap:14px}header.wrap{height:auto;min-height:90px;flex-wrap:wrap;gap:10px;padding:16px 0}#nav a{padding:0}.field-still{display:block;width:100%;height:auto}</style></noscript>
 ${path==='/'?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'Person',name:'Rishabh Kapoor',url:origin,sameAs:[linkedin,github],affiliation:{'@type':'CollegeOrUniversity',name:'Georgia Institute of Technology'}})}</script>`:''}
 </head><body id="top">
 <a class="skip" href="#main">Skip to content</a>
 <header class="wrap"><a class="brand" href="/" aria-label="Rishabh Kapoor home"><img src="/assets/rk.svg" width="48" height="32" alt=""></a>
 <nav id="nav" aria-label="Main">
-${['Projects','Experience','About'].map(name=>{
+${['Projects','Experience','Robotics','About'].map(name=>{
   const url='/'+name.toLowerCase()+'/';
   return `<a href="${url}"${path.startsWith(url)?' aria-current="'+(path===url?'page':'location')+'"':''}>${name}</a>`;
 }).join('')}
@@ -110,19 +111,45 @@ function careerPage(){
 }
 
 function aboutPage(){
+  const snapshot=(path,alt,caption)=>`<figure class="snapshot">
+    <a href="/assets/${path}.webp"><img loading="lazy" src="/assets/${path}.webp" alt="${alt}"></a>
+    <figcaption>${caption}</figcaption></figure>`;
   return `<section class="profile">
     <div class="bio"><div class="eyebrow mono">About me</div>
     <h1>I’m Rishabh<span>.</span></h1>
-    <p>I grew up in Fort Collins, Colorado. I spent four years with the Highlanders, first analyzing matches and later leading programming. One of my favorite problems was figuring out where the robot was when its wheels slipped and the cameras couldn’t see a landmark.</p>
+    <p>I grew up in Fort Collins, Colorado. I spent <a href="/robotics/">four years with the Highlanders</a>, first analyzing matches and later leading programming. One of my favorite problems was figuring out where the robot was when its wheels slipped and the cameras couldn’t see a landmark.</p>
     <p>I’m now studying computer science at Georgia Tech and building <a href="/projects/cortex/">Cortex</a>. I want researchers to be able to go straight from an answer to the passage that supports it.</p>
     ${more('/experience/','Explore my experience')}</div>${portrait}</section>
-    <section class="block split"><h2>Education</h2><div class="bio"><h3>Georgia Institute of Technology</h3>
+    <section class="block" id="campus"><h2>Life at Georgia Tech</h2>
+      <div class="campus-photos">
+        ${snapshot('studies/hackgt-winners','Our four-person team on stage under the first-place announcement for Synesthesia.','My teammates and I won the hardware track at HackGT 13 with <a href="/projects/synesthesia/">Synesthesia</a>.')}
+        ${snapshot('about/mystery-planet','Our group around a circular table covered in puzzle pieces.','Solving puzzles together at Jane Street’s Mystery Planet.')}
+        ${snapshot('about/campus','A moonlit lawn and the illuminated arches of Georgia Tech’s campus.','A quiet night on campus in Atlanta.')}
+      </div>
+    </section>
+    <section class="block split" id="education"><h2>Education</h2><div class="bio"><h3>Georgia Institute of Technology</h3>
     <p>B.S. in Computer Science · May 2028<br>Artificial Intelligence and Systems &amp; Architecture</p>
-    <p>I’m interested in how robots navigate with incomplete observations and how to evaluate search systems that work across text, code, and images.</p></div></section>
-    <section class="block split"><h2>Off the field</h2><div class="bio">
-    <p>I’ve mentored FIRST Tech Challenge teams and taught programming at camps in Colorado and India. Two school districts in India use a curriculum I wrote.</p>
-    <p>I played four years of varsity tennis, captained the team, and placed fourth at state. I also earned a black belt in karate.</p>
-    <p>One place I didn’t expect robotics to take me was the pitcher’s mound. After receiving the Colorado FIRST Innovation Scholarship Award, I threw the ceremonial first pitch at the Rockies’ 2026 home opener.</p></div></section>
+    <p>I'm interested in how robots navigate with incomplete observations and how to evaluate search systems that work across text, code, and images.</p>
+    <h3>Fossil Ridge High School</h3>
+    <p>Salutatorian · Fort Collins, Colorado</p>
+    <p>I played four years of varsity tennis, captained the team, and placed fourth at state.</p>
+    <p>I served as an executive officer of the Science National Honor Society and was a member of Mu Alpha Theta, the National Honor Society, and the Computer Science Honors Society.</p></div></section>
+    <section class="block" id="outside"><div class="split"><h2>Outside of class</h2><div class="bio">
+      <p>When I'm back in Colorado, I like hiking and camping. Sometimes that means a trip to the Maroon Bells. Other times it's a hike close to home at Horsetooth.</p>
+      <p>Alongside tennis, I trained in karate and earned my black belt. These days I like playing sand volleyball with friends. I’m also a Broncos fan, and I got to see Steph Curry play against the Nuggets in Denver.</p>
+    </div></div>
+    <div class="weekend-photos">
+      ${snapshot('about/maroon-bells','A trail through wildflowers toward the snowcapped Maroon Bells.','Maroon Bells, Colorado')}
+      ${snapshot('about/camping','A tent pitched among pine trees at dusk.','Camping at dusk')}
+      ${snapshot('about/volleyball','A group playing volleyball on a sand court under floodlights.','Late-night volleyball')}
+      ${snapshot('about/warriors-nuggets','A view across the basketball court from the stands in Denver.','Warriors vs. Nuggets')}
+    </div></section>
+    <section class="block split" id="outreach"><div><h2>Beyond the robot</h2>
+      ${snapshot('about/rockies','Walking onto the field with Dinger, the Colorado Rockies mascot.',`Opening Day in Denver · <a href="${press.rockies}">Arrow Electronics</a>`)}
+    </div><div class="bio">
+      <p>I've <a href="/robotics/#impact">mentored FIRST Tech Challenge teams</a> and taught programming at camps in Colorado and India. Two school districts in India use a curriculum I wrote.</p>
+      <p>One place I didn't expect robotics to take me was the pitcher's mound. After receiving the Colorado FIRST Innovation Scholarship Award, I threw the ceremonial first pitch at the Rockies' 2026 home opener.</p>
+    </div></section>
     <section class="block split"><h2>In the news</h2><div class="press">
       <a href="${press.rockies}"><span class="mono">Arrow Electronics via 3BL · Apr 2026</span><strong>Robotics and the first pitch at Rockies Opening Day ${icon('arrow')}</strong></a>
       <a href="${press.rxmind}"><span class="mono">Congressional App Challenge · Jan 2026</span><strong>RxMind wins Colorado’s Second District ${icon('arrow')}</strong></a>
@@ -174,16 +201,20 @@ export function build() {
   page('/projects/','Projects — Rishabh Kapoor','Browse software, AI, robotics and hardware projects by Rishabh Kapoor.',projectPage());
   page('/experience/','Experience — Rishabh Kapoor','Engineering at Cortex and Neaera Consulting, Rubik Pi 3 testing, robotics leadership and STEM mentoring.',careerPage());
   page('/about/','About — Rishabh Kapoor','Georgia Tech computer science, Colorado robotics, STEM outreach, press coverage and honors.',aboutPage());
+  for(const {path,title,description,render} of roboticsPages){
+    page(path,title+' — Rishabh Kapoor',description,render(icon));
+  }
   page('/experience/tim-validator/','TIM Validator — Rishabh Kapoor',tim.summary,study(tim,null,icon,video));
   projects.forEach((p,i)=>{
     const next=projects[(i+1)%projects.length];
-    page('/projects/'+p.id+'/',p.title+' — Rishabh Kapoor',p.summary,studies[p.id]?study(p,next,icon,video):`<article>
+    const detail=p.id==='autonomy'?autonomy(icon):studies[p.id]?study(p,next,icon,video):`<article>
     <a class="textlink" href="/projects/">${icon('back')} All projects</a>
     <div class="mono">${p.category} &nbsp; / &nbsp; ${p.year}</div><h1>${p.title}</h1><p class="lead">${p.summary}</p>
     ${p.video ? video(p) : `<div class="cover">${cover(p.id)}</div>`}
     <div class="study"><aside><div class="mono">My role</div><p>${p.role}</p><div class="mono">Tools</div><p>${p.tools}</p>${p.url?external(p.url,p.link):''}${p.repo?external(p.repo,'View source'):''}</aside>
     <div>${p.sections.map(([title,content])=>`<section><h2>${title}</h2>${content.split('|').map(line=>`<p>${line}</p>`).join('')}</section>`).join('')}</div></div>
-    <a class="next" href="/projects/${next.id}/"><span class="mono">Next project</span>${next.title} ${icon('right')}</a></article>`);
+    <a class="next" href="/projects/${next.id}/"><span class="mono">Next project</span>${next.title} ${icon('right')}</a></article>`;
+    page('/projects/'+p.id+'/',p.title+' — Rishabh Kapoor',p.summary,detail);
   });
   write('404.html',layout('/404.html','Page unavailable — Rishabh Kapoor','Return to the portfolio.', '<article><h1>Page not found</h1><a class="primary" href="/">Return home</a></article>',resume));
   write('sitemap.xml',`<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages.map(url=>`<url><loc>${url}</loc></url>`).join('')}</urlset>`);
