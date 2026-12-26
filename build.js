@@ -89,7 +89,7 @@ ${['Projects','Experience','Robotics','About'].map(name=>{
   const url='/'+name.toLowerCase()+'/';
   return `<a href="${url}"${path.startsWith(url)?' aria-current="'+(path===url?'page':'location')+'"':''}>${name}</a>`;
 }).join('')}
-${resume?resumeLink:''}</nav>
+${resume?'<a href="/resume/" data-resume>Resume</a>':''}</nav>
 <div class="header-actions">${button('theme','Switch to light mode','sun')}<a class="contact" href="#contact">Get in touch ${icon('arrow')}</a>
 <button class="tool" aria-label="Menu" id="menu" aria-controls="nav" aria-expanded="false">${icon('menu')}${icon('close')}</button></div></header>
 <main class="wrap" id="main">${body}</main>
