@@ -1,4 +1,4 @@
-import {existsSync, mkdirSync, writeFileSync, cpSync, copyFileSync, rmSync} from 'node:fs';
+import {existsSync, mkdirSync, readFileSync, writeFileSync, cpSync, copyFileSync, rmSync} from 'node:fs';
 import {dirname, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {projects, experience, leadership, categories, press} from './content.js';
@@ -23,11 +23,40 @@ const icons = {
   pointer:'m4 3 6 17 2-7 7-2Z M13 13l7 7',
   grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
   list:'M3 5h18M3 12h18M3 19h18',
-  plus:'M4 12h16M12 4v16'
+  plus:'M4 12h16M12 4v16', minus:'M4 12h16',
+  document:'M14 2H5v20h14V7zM14 2v5h5M9 12h6m-6 4h4'
 };
 const icon = name => `<svg aria-hidden="true" class="i ${name}" viewBox="0 0 24 24"><path d="${icons[name]}"/></svg>`;
 const button = (id,label,shape) => `<button class="tool" id="${id}" aria-label="${label}" title="${label}">${icon(shape)}</button>`;
 const external = (url, label) => `<a class="textlink" href="${url}">${label} ${icon('arrow')}</a>`;
+const resumeLink = `<a class="textlink" href="/resume/" data-resume>Resume ${icon('document')}</a>`;
+const {links:resumeLinks}=JSON.parse(readFileSync('resume-links.json','utf8'));
+const resumeSheet = `<div class="resume-sheet">
+  <img loading="lazy" src="/assets/resume.svg" width="612" height="792" alt="Rishabh Kapoor’s resume. Open the PDF for selectable text.">
+  ${resumeLinks.map(({href,label,bounds:[left,top,width,height]})=>{
+    const target=href.startsWith('mailto:')?'':' target="_blank" rel="noopener"';
+    const name=label==='GitHub'?'GitHub — '+href.split('/').pop():label;
+    return `<a href="${href}"${target} aria-label="${name}" title="${name}" style="left:${left}%;top:${top}%;width:${width}%;height:${height}%"></a>`;
+  }).join('\n')}
+</div>`;
+const resumeDialog = `<dialog id="resume" aria-labelledby="resume-title">
+  <div class="resume-bar">
+    <h2 id="resume-title">Resume</h2>
+    <div class="tools" role="group" aria-label="Preview zoom">
+      ${button('resume-out','Zoom out','minus')}
+      <button id="resume-fit" title="Fit to width" aria-label="Fit to width">100%</button>
+      ${button('resume-in','Zoom in','plus')}
+    </div>
+    <button id="resume-close" class="tool" aria-label="Close resume" autofocus>${icon('close')}</button>
+  </div>
+  <div class="resume-page" tabindex="0" role="region" aria-label="Resume preview">
+    ${resumeSheet}
+  </div>
+  <div class="resume-actions">
+    <a class="textlink" href="/Rishabh-Kapoor.pdf" target="_blank" rel="noopener">Open in new tab ${icon('arrow')}</a>
+    <a class="primary" href="/Rishabh-Kapoor.pdf" download>Download PDF ${icon('down')}</a>
+  </div>
+</dialog>`;
 const sim = `<div id="sim-container"><section id="sim" aria-label="Robot navigation simulation">
   <noscript><img class="field-still" src="/assets/field.png" width="1520" height="984" alt="A rover follows a curved route between four landmarks."></noscript>
   <canvas width="760" height="492" tabindex="0" aria-label="Interactive robot field. Select a destination or move the target with arrow keys and press Enter to drive." aria-describedby="help">A robot follows a curved route using visual landmarks.</canvas>
@@ -36,7 +65,7 @@ const sim = `<div id="sim-container"><section id="sim" aria-label="Robot navigat
   <div class="extras"><p class="mono" id="pose"></p><div class="checks"><label><input type="checkbox" checked id="beams"> Tag observations</label><label><input type="checkbox" checked id="estimate"> Position estimate</label></div>
   <p>The dashed line shows the planned route. The blue ellipse shows uncertainty in the robot’s position. Sensor readings are simulated.</p></div>
   <span class="sr" aria-live="polite" id="status"></span>
-</section></div><dialog aria-label="Robot navigation simulator"></dialog>`;
+</section></div><dialog id="sim-dialog" aria-label="Robot navigation simulator"></dialog>`;
 
 function layout(path,title,description,body,resume) {
   return `<!DOCTYPE html>
@@ -60,12 +89,13 @@ ${['Projects','Experience','Robotics','About'].map(name=>{
   const url='/'+name.toLowerCase()+'/';
   return `<a href="${url}"${path.startsWith(url)?' aria-current="'+(path===url?'page':'location')+'"':''}>${name}</a>`;
 }).join('')}
-${resume?external('/Rishabh-Kapoor.pdf','Resume'):''}</nav>
+${resume?resumeLink:''}</nav>
 <div class="header-actions">${button('theme','Switch to light mode','sun')}<a class="contact" href="#contact">Get in touch ${icon('arrow')}</a>
 <button class="tool" aria-label="Menu" id="menu" aria-controls="nav" aria-expanded="false">${icon('menu')}${icon('close')}</button></div></header>
 <main class="wrap" id="main">${body}</main>
+${resume?resumeDialog:''}
 <footer id="contact"><div class="wrap"><div><h2>Get in touch<span>.</span></h2><p>Let’s talk about software, robotics, or working together.</p></div>
-<div class="links">${external("mailto:rishabhkapoor@live.com",'Email')}${external(linkedin,'LinkedIn')}${external(github,'GitHub')}${resume?`<a class="textlink" href="/Rishabh-Kapoor.pdf" download>Resume ${icon('down')}</a>`:''}</div>
+<div class="links">${external("mailto:rishabhkapoor@live.com",'Email')}${external(linkedin,'LinkedIn')}${external(github,'GitHub')}${resume?resumeLink:''}</div>
 <div class="bottom mono"><span>© ${new Date().getFullYear()} Rishabh Kapoor</span><a href="#top">Back to top ↑</a></div></div></footer></body></html>`;
 }
 
@@ -198,6 +228,8 @@ export function build() {
     write(path.slice(1)+'index.html',layout(path,title,description,body,resume));
   }
   page('/','Rishabh Kapoor — Software, AI and Robotics','Georgia Tech computer science student building AI search tools, autonomous robots and systems software. Explore selected engineering projects and experience.',home());
+  if(resume)page('/resume/','Resume — Rishabh Kapoor','View or download Rishabh Kapoor’s resume, including education, engineering experience, and projects.',
+    `<noscript><h1>Resume</h1><a class="primary" href="/Rishabh-Kapoor.pdf">Open PDF</a>${resumeSheet}</noscript>`+home());
   page('/projects/','Projects — Rishabh Kapoor','Browse software, AI, robotics and hardware projects by Rishabh Kapoor.',projectPage());
   page('/experience/','Experience — Rishabh Kapoor','Engineering at Cortex and Neaera Consulting, Rubik Pi 3 testing, robotics leadership and STEM mentoring.',careerPage());
   page('/about/','About — Rishabh Kapoor','Georgia Tech computer science, Colorado robotics, STEM outreach, press coverage and honors.',aboutPage());

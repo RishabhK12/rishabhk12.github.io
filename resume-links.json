@@ -1,0 +1,105 @@
+{
+  "hash": "1a363bc2b484867ad04a747914e97a0e6ef29cc2b28a498e9f5e394a2b22c9f5",
+  "links": [
+    {
+      "href": "mailto:rishabhkapoor@live.com",
+      "label": "rishabhkapoor@live.com",
+      "bounds": [
+        15.8497,
+        5.8081,
+        16.4488,
+        1.1364
+      ]
+    },
+    {
+      "href": "https://rishabhkapoor.me/",
+      "label": "rishabhkapoor.me",
+      "bounds": [
+        34.2048,
+        5.8081,
+        11.6558,
+        1.1364
+      ]
+    },
+    {
+      "href": "https://github.com/RishabhK12",
+      "label": "github.com/RishabhK12",
+      "bounds": [
+        47.8214,
+        5.8081,
+        15.9586,
+        1.1364
+      ]
+    },
+    {
+      "href": "https://www.linkedin.com/in/rishabh-kap/",
+      "label": "linkedin.com/in/rishabh-kap",
+      "bounds": [
+        65.7407,
+        5.8081,
+        18.4096,
+        1.1364
+      ]
+    },
+    {
+      "href": "https://cortexspaces.com/",
+      "label": "Cortex",
+      "bounds": [
+        20.3159,
+        23.7374,
+        4.7386,
+        1.1364
+      ]
+    },
+    {
+      "href": "https://v2x-msg-editor.neaeraconsulting.com/",
+      "label": "React editor",
+      "bounds": [
+        30.61,
+        34.5539,
+        7.8976,
+        1.1364
+      ]
+    },
+    {
+      "href": "https://central.sonatype.com/artifact/com.neaeraconsulting/timvalidator",
+      "label": "Maven Central",
+      "bounds": [
+        35.0218,
+        36.0269,
+        9.6405,
+        1.1364
+      ]
+    },
+    {
+      "href": "https://github.com/RishabhK12/Hexam",
+      "label": "GitHub",
+      "bounds": [
+        32.0261,
+        60.9848,
+        5.3377,
+        1.1364
+      ]
+    },
+    {
+      "href": "https://devpost.com/software/synesthesia-b1p9r3",
+      "label": "Demo",
+      "bounds": [
+        43.7364,
+        65.9933,
+        4.085,
+        1.1364
+      ]
+    },
+    {
+      "href": "https://github.com/RishabhK12/RxMind",
+      "label": "GitHub",
+      "bounds": [
+        39.488,
+        71.0017,
+        5.3377,
+        1.1364
+      ]
+    }
+  ]
+}

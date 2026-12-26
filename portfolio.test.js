@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {readFileSync,existsSync} from 'node:fs';
 import {build} from './build.js';
 import {projects, categories, experience, press} from './content.js';
@@ -15,7 +16,11 @@ test('static routes, anchors and local assets resolve',()=>{
     assert.equal(ids.length,new Set(ids).size,path);
     assert.ok(html.includes('rel="canonical" href="https://rishabhkapoor.me'+path+'"'));
     assert.match(html,/<html lang="en" data-theme="dark">/);
-    assert.match(html,/href="\/Rishabh-Kapoor\.pdf"/);
+    assert.equal(html.match(/href="\/resume\/" data-resume/g)?.length,2,path);
+    const popup=html.match(/<dialog id="resume"[^>]*>(.*?)<\/dialog>/s)?.[1]??'';
+    assert.match(popup,/<img loading="lazy" src="\/assets\/resume\.svg"/);
+    assert.match(popup,/href="\/Rishabh-Kapoor\.pdf" target="_blank" rel="noopener"/);
+    assert.match(popup,/href="\/Rishabh-Kapoor\.pdf" download/);
     assert.doesNotMatch(html,/undefined|�|file:\/\/|tel:|\.tex\b/);
     for(const [,url] of html.matchAll(/(?:href|src)="([^"]+)"/g)){
       const {pathname,hash,origin}=new URL(url,'https://rishabhkapoor.me'+path);
@@ -25,6 +30,24 @@ test('static routes, anchors and local assets resolve',()=>{
     }
   }
   for(const [,url] of source('/assets/site.css').matchAll(/url\(([^)]+)\)/g))assert.ok(existsSync('dist/assets/'+url));
+});
+
+test('resume preview matches the downloadable PDF',()=>{
+  const hash=createHash('sha256').update(readFileSync('public/Rishabh-Kapoor.pdf')).digest('hex');
+  const preview=readFileSync('assets/resume.svg','utf8');
+  assert.ok(preview.includes('<svg ') && preview.includes('PDF SHA-256: '+hash),'Run npm run resume after replacing the PDF');
+  const map=JSON.parse(readFileSync('resume-links.json','utf8'));
+  assert.equal(map.hash,hash);
+  const html=readFileSync('dist/resume/index.html','utf8');
+  const sheet=html.match(/<dialog id="resume".*?<div class="resume-sheet">(.*?)<\/div>/s)[1];
+  assert.ok(map.links.length>0);
+  assert.equal(sheet.match(/<a href=/g).length,map.links.length);
+  for(const {href,bounds:[x,y,w,h]} of map.links){
+    assert.ok(x>=0 && y>=0 && w>0 && h>0 && x+w<=100 && y+h<=100);
+    const target=href.startsWith('mailto:')?'':' target="_blank" rel="noopener"';
+    assert.ok(sheet.includes(`href="${href}"${target} aria-label="`),href);
+  }
+  assert.ok(readFileSync('dist/sitemap.xml','utf8').includes('/resume/</loc>'));
 });
 
 test('homepage stays curated while the new pages expose the full portfolio',()=>{
@@ -278,10 +301,10 @@ test('simulation responds to clicks, keys, pause, replay, expand and reduced mot
   assert.notEqual(el('pose').textContent,startPose);
   play.click();assert.equal(play.title,'Pause robot');
   el('reset').click();assert.equal(play.title,'Run route');
-  el('expand').click();assert.ok(el('dialog').open);
+  el('expand').click();assert.ok(el('sim-dialog').open);
   reduce.matches=true;
   canvas.onkeydown({key:'ArrowDown',preventDefault:noop});
   canvas.onkeydown({key:'Enter',preventDefault:noop});
   assert.match(el('status').textContent,/Goal reached/);
-  el('expand').click();assert.equal(el('dialog').open,false);
+  el('expand').click();assert.equal(el('sim-dialog').open,false);
 });

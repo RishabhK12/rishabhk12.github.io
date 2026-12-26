@@ -6,6 +6,7 @@
     "build": "node build.js",
     "dev": "node --watch serve.js",
     "preview": "node preview.js",
+    "resume": "node resume-preview.js",
     "test": "node --test"
   },
   "engines": { "node": ">=20" }

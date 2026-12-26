@@ -12,13 +12,15 @@ function inlineModule(name){
 }
 const script=inlineModule('site.js');
 cpSync('dist/assets','preview/assets',{recursive:true});
-for(const asset of ['Rishabh-Kapoor.pdf']){
-  if(existsSync('dist/'+asset))cpSync('dist/'+asset,'preview/'+asset);
-  else rmSync('preview/'+asset,{force:true});
-}
+// Chrome ignores download on file:// links. Embed only the offline download.
+const pdf='Rishabh-Kapoor.pdf';
+const resumeDownload=existsSync('dist/'+pdf)?'data:application/pdf;base64,'+readFileSync('dist/'+pdf,'base64'):'';
+if(resumeDownload)cpSync('dist/'+pdf,'preview/'+pdf);
+else rmSync('preview/'+pdf,{force:true});
 for(const folder of folders){
   const prefix='../'.repeat(folder.split('/').length-1)||'./';
   const html=readFileSync('dist/'+folder+'index.html','utf8')
+    .replace(`href="/${pdf}" download`,`href="${resumeDownload}" download="${pdf}"`)
     .replace(/(href|src)="\/([^"]*)"/g,(_,attr,path)=>{
       const [resource,hash]=path.split('#');
       const url=resource===''||resource.endsWith('/')?resource+'index.html':resource;

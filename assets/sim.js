@@ -3,7 +3,7 @@ import {start,center,goal,plan,route,advance,bound,distance,clamp} from './motio
 
 const get=id=>document.getElementById(id);
 const sim=get('sim'), canvas=sim.querySelector('canvas'), ctx=canvas.getContext('2d');
-const dialog=document.querySelector('dialog');
+const dialog=get('sim-dialog');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const play=get('play');
 const status=get('status');

@@ -31,6 +31,62 @@ document.addEventListener('click',e=>{if(!menu.contains(e.target))toggleNav(fals
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape' && menu.getAttribute('aria-expanded')==='true'){toggleNav(false);menu.focus()}
 });
+const resume=get('resume');
+if(resume?.showModal){
+  const page=resume.querySelector('.resume-page'), sheet=page.querySelector('.resume-sheet');
+  const smaller=get('resume-out'), larger=get('resume-in'), fit=get('resume-fit');
+  let zoom=100;
+  function setZoom(value){
+    // Keep the same part of the page in view while zooming.
+    const scale=value/zoom;
+    const x=(page.scrollLeft+page.clientWidth/2)*scale-page.clientWidth/2;
+    const y=(page.scrollTop+page.clientHeight/2)*scale-page.clientHeight/2;
+    zoom=value;
+    sheet.style.width=fit.textContent=zoom+'%';
+    smaller.disabled=zoom===100;
+    larger.disabled=zoom===300;
+    page.scrollTo(x,y);
+  }
+  smaller.onclick=()=>setZoom(zoom-25);
+  larger.onclick=()=>setZoom(zoom+25);
+  fit.onclick=()=>setZoom(100);
+  const pageTitle=document.title;
+  const offline=location.protocol==='file:';
+  const path=new URL(document.querySelector('[data-resume]').href).pathname;
+  function syncResume(){
+    const active=offline ? location.pathname===path || location.hash==='#resume'
+                         : /^\/resume\/?$/.test(location.pathname);
+    document.title=active?'Resume — Rishabh Kapoor':pageTitle;
+    if(!active){resume.close();return}
+    if(resume.open)return;
+    resume.showModal();
+    setZoom(100);
+    page.scrollTo(0,0);
+  }
+  function dismiss(){
+    // A shared link has no portfolio page to go back to.
+    if(history.state?.resume)history.back();
+    else location.replace(document.querySelector('.brand').href);
+  }
+  get('resume-close').onclick=dismiss;
+  resume.onclick=e=>{if(e.target===resume)dismiss()};
+  resume.oncancel=e=>{e.preventDefault();dismiss()};
+  window.addEventListener('popstate',syncResume);
+  for(const link of document.querySelectorAll('[data-resume]')){
+    link.setAttribute('aria-haspopup','dialog');
+    link.onclick=e=>{
+      if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;
+      e.preventDefault();
+      if(menu.getAttribute('aria-expanded')==='true'){
+        toggleNav(false);
+        menu.focus();
+      }
+      history.pushState({resume:true},'',offline?'#resume':link.href);
+      syncResume();
+    };
+  }
+  syncResume();
+}
 if(get('projects')){
   function layout(mode){
     document.querySelector('.projects').classList.toggle('rows',mode==='list');
