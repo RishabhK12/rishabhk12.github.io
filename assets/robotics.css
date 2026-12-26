@@ -26,6 +26,12 @@
 .fr-film-title>small{padding:3px 7px;background:#040b16aa;border-radius:5px}
 .fr-reel{position:relative}
 .fr-frames{display:grid;gap:12px}
+/* Keep anchor positions stable before the gallery script initializes.
+   Without scripting, leave every photo and video accessible. */
+@media (scripting:enabled){
+ .fr-frames:has(+ [hidden])>:not(:first-child){display:none}
+ [data-robotics] .fr-reel>:is(.fr-thumbs,.fr-years)[hidden]{display:flex;visibility:hidden}
+}
 .fr-frames .fr-photo{aspect-ratio:16/9}
 .fr-frames .fr-photo img,.fr-seasons img[src$="/iceman-cover.webp"]{object-position:50% 42%}
 .fr-thumbs,.fr-years{display:flex;gap:10px;margin-top:14px}
@@ -80,6 +86,12 @@
 .fr-index small{display:block;font:15px/1.5 Arial,sans-serif;color:var(--body);margin-top:4px;letter-spacing:0}
 .fr-copy h2{margin:18px 0 22px}
 .fr-copy p+p,.fr-copy p+.textlink{margin-top:17px}
+.fr-control-intro{max-width:78ch}
+.fr-diagram{display:block;margin-top:24px}
+.fr-diagram img{display:block;width:100%;height:auto;background:white;padding:2%;border-radius:var(--curve);border:1px solid var(--line)}
+.fr-diagram:hover img{border-color:var(--blue)}
+.fr-diagram .textlink{margin-top:12px;font-size:15px}
+.fr-diagram[target] img{cursor:zoom-in}
 .fr-twins{gap:12px}
 .fr-twins .fr-photo{aspect-ratio:3/4}
 #leadership .fr-twins img{object-position:60% 50%}

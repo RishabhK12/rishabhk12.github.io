@@ -12,7 +12,7 @@ export const projects = [
     url:'https://cortexspaces.com/', link:'Cortex Spaces'
   },
   {
-    id: 'autonomy', featured:true, tags:['Robotics','Systems','Hardware'], title: 'FRC Autonomy', category: 'Robotics / Computer vision', year: '2022–2026',
+    id: 'autonomy', featured:true, tags:['Robotics','Systems','Hardware'], title: 'Robotics', category: 'Robotics / Computer vision', year: '2022–2026',
     summary: 'How I used AprilTags, wheel odometry and path following to guide a competition robot through a scoring run.',
     role: 'Programming lead, Highlanders FRC Team 4499', tools: 'OpenCV, AprilTags, Kalman filtering, Java'
   },

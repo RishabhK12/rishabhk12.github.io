@@ -80,6 +80,9 @@ function components(icon){
   const link=(href,label)=>`<a class="textlink" href="${href}">${label} ${icon(href.startsWith('https')?'arrow':href.startsWith('#')?'down':'right')}</a>`;
   const img=(id,alt,eager=false)=>`<img src="${assets+id}.webp" alt="${alt}" ${eager?'fetchpriority="high"':'loading="lazy"'}>`;
   const photo=(id,caption,eager=false)=>`<a class="fr-photo" data-media="photo" href="${assets+id}.webp" aria-label="Enlarge photo. ${caption}">${img(id,caption,eager)}${icon('expand')}</a>`;
+  const controlDiagram=(preview=false)=>`<a class="fr-diagram" ${preview?'href="/robotics/reefscape/#control"':'href="'+assets+'control-2025.webp" target="_blank" rel="noopener"'}>
+    <img loading="lazy" width="1951" height="832" src="${assets}control-2025.webp" alt="Driver inputs and autonomous commands feed the superstructure and path follower. Both use robot state estimates from odometry and AprilTags.">
+    <span class="textlink">${preview?'Explore the 2025 Reefscape control diagram':'Open full-size diagram in a new tab'} ${icon(preview?'right':'expand')}</span></a>`;
   const clip=(id,hero=false)=>{
     const [name,year,time,youtube,credit='Team 4499']=clips[id];
     const url=youtube?'https://www.youtube.com/watch?v='+youtube:assets+id+'.mp4';
@@ -126,7 +129,7 @@ function components(icon){
       <div class="fr-actions">${link(team+year,'All matches on The Blue Alliance')}${links.map(([url,label])=>link(url,label)).join('')}</div>
     </section>`;
   };
-  return {wrap,link,img,clip,photo,reel,section,hero,back,gallery,record};
+  return {wrap,link,img,clip,photo,reel,section,hero,back,gallery,record,controlDiagram};
 }
 
 function overview(icon){
@@ -201,7 +204,7 @@ const shotDemo=`<div class="fr-panel" id="shot-demo">
 </div>`;
 
 function rebuilt(icon){
-  const {wrap,hero,back,section,link,clip,photo,gallery,record}=components(icon);
+  const {wrap,hero,back,section,link,clip,photo,gallery,record,controlDiagram}=components(icon);
   return wrap(`${back}${hero('2026 / Programming lead','Rebuilt',
     'Every stop to aim cost us time. We built Jester to collect yellow balls, turn and keep firing at the hub as it drove across the field.',
     [['#aim','Try the shot model'],[github+'2026-FRC','Robot code']],['moving-shot','two-cycle','chassis'])}
@@ -221,7 +224,8 @@ function rebuilt(icon){
     ${section('control','03 / State machines','A trigger pull is a request',`
       <p>Pulling the trigger put the robot in <code>SHOOT</code>. The turret turned, the hood tilted and the flywheels spun up. The feeder waited until all three were within tolerance before the controller switched to <code>SHOOTING</code>.</p>
       <p>When the driver let go, the last ball could still be inside. We kept the flywheels spinning for another half second to finish the shot.</p>
-      ${link(source26+'subsystems/Superstructure.java#L176-L202','Read the state transitions')}`,
+      ${link(source26+'subsystems/Superstructure.java#L176-L202','Read the state transitions')}
+      ${controlDiagram(true)}`,
       `<div class="fr-panel" id="readiness"><div class="mono">Shooting sequence / trigger held</div>
       <h3>Can the feeder start?</h3>
       <fieldset hidden><legend>Toggle each sensor condition</legend>
@@ -238,7 +242,7 @@ function rebuilt(icon){
 }
 
 function reefscape(icon){
-  const {wrap,hero,back,section,link,clip,photo,record}=components(icon);
+  const {wrap,hero,back,section,link,clip,photo,record,controlDiagram}=components(icon);
   return wrap(`${back}${hero('2025 / Programming lead','Reefscape',
     'In Reefscape, we scored by sliding white tubes called coral onto branches. My job was to help our robot, Slider, find the next tube, drive back to the reef and place it without a driver.',
     [['#pickup','Follow a cycle'],[github+'2025-Robot','Robot code']],['slider','reef-match','floor-pickup','feeder'])}
@@ -251,7 +255,13 @@ function reefscape(icon){
       <p>That pattern told us the robot was consistently overshooting. I worked on the placement and the sequence of movements between the drive and the manipulator.</p>
       ${link(github+'2025-Robot/commit/c825855ab18224adc60dee64abf4809c6d3422b9','My placement and sequencing changes')}`,
       clip('placement'))}
-    ${section('climb','03 / Endgame','Knowing when to pull up',`
+    <section class="fr-block fr-copy" id="control">
+      <div class="mono eyebrow">03 / State machines</div>
+      <h2>How Slider coordinated a scoring cycle</h2>
+      <p class="fr-control-intro">A driver could request a pickup with a button, or an autonomous routine could request it in code. Both went through the same controller, which we called the superstructure. Its state machine coordinated the intake, pivot and elevator while the path follower handled the drive.</p>
+      ${controlDiagram()}
+    </section>
+    ${section('climb','04 / Endgame','Knowing when to pull up',`
       <p>At the end of the match the robot had to lift itself off the floor. An inductive sensor told us when the hook caught the metal cage. A single noisy reading could start the climb too soon.</p>
       <p>We waited for consecutive readings before retracting the climber and driving back. Watch the gap open under the wheels at the end of this test.</p>`,clip('climb'))}
     <section class="fr-block" id="slider"><h2>Slider in the pit and on the field</h2>
@@ -315,7 +325,7 @@ function chargedUp(icon){
 
 export function autonomy(icon){
   const {wrap,hero,back,section,link,clip,photo}=components(icon);
-  return wrap(`${back}${hero('FRC 4499 / Vision & motion planning','FRC Autonomy',
+  return wrap(`${back}${hero('FRC 4499 / Vision & motion planning','Robotics',
     'Before the drivers take over, the robot has to find its way around the field. I led programming for the Highlanders and worked on localization, pickup and placement.',
     [['/#sim','Try the field simulator'],['/robotics/reefscape/','2025 season']],['floor-pickup','two-cycle'])}
     ${section('localization','01 / Vision & odometry','When the wheels slip',`

@@ -129,6 +129,23 @@ test('project media is local, user-initiated and scoped to the matching page',()
   assert.doesNotMatch(readFileSync('dist/index.html','utf8'),/assets\/studies\//);
 });
 
+test('project cards share lightweight covers and the simulated Hexam comparison',()=>{
+  for(const path of ['','projects/']){
+    const page=readFileSync('dist/'+path+'index.html','utf8');
+    for(const id of ['cortex','autonomy','synesthesia',...(path?['rxmind']:[])]){
+      assert.ok(page.includes('src="/assets/covers/'+id+'.webp"'));
+    }
+    assert.match(page,/3 in 24 hours decreased from 187 to 56/);
+  }
+});
+
+test('the 2026 state machine links to the full Reefscape control diagram',()=>{
+  const page=season=>readFileSync('dist/robotics/'+season+'/index.html','utf8').split('id="control"')[1].split('</section>')[0];
+  assert.ok(page('rebuilt').includes('href="/robotics/reefscape/#control"'));
+  for(const season of ['reefscape','rebuilt'])assert.ok(page(season).includes('src="/assets/robotics/control-2025.webp"'));
+  assert.ok(page('reefscape').includes('href="/assets/robotics/control-2025.webp"'));
+});
+
 test('robotics seasons and autonomy share a local, on-demand media viewer',()=>{
   const html=route=>readFileSync('dist/'+route+'index.html','utf8');
   const sitemap=readFileSync('dist/sitemap.xml','utf8');
