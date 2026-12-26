@@ -128,7 +128,7 @@ const demo=document.querySelector('[data-demo]');
 if(demo)demo.onclick=()=>{
   const id=demo.dataset.demo;
   if(location.protocol==='file:'){
-    location.href='https://www.youtube.com/watch?v='+id;
+    window.open('https://www.youtube.com/watch?v='+id,'_blank','noopener');
     return;
   }
   const video=document.createElement('iframe');

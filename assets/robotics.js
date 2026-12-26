@@ -60,6 +60,8 @@ function show(i){
     if(!media.isConnected)return;
     const link=document.createElement('a');
     link.href=item.href;
+    link.target=item.target;
+    link.rel=item.rel;
     link.textContent='Open original media';
     stage.replaceChildren(link);
   };

@@ -68,7 +68,7 @@ const sim = `<div id="sim-container"><section id="sim" aria-label="Robot navigat
 </section></div><dialog id="sim-dialog" aria-label="Robot navigation simulator"></dialog>`;
 
 function layout(path,title,description,body,resume) {
-  return `<!DOCTYPE html>
+  const html=`<!DOCTYPE html>
 <html lang="en" data-theme="dark"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title><meta name="description" content="${description}">
@@ -97,6 +97,11 @@ ${resume?resumeDialog:''}
 <footer id="contact"><div class="wrap"><div><h2>Get in touch<span>.</span></h2><p>Let’s talk about software, robotics, or working together.</p></div>
 <div class="links">${external("mailto:rishabhkapoor@live.com",'Email')}${external(linkedin,'LinkedIn')}${external(github,'GitHub')}${resume?resumeLink:''}</div>
 <div class="bottom mono"><span>© ${new Date().getFullYear()} Rishabh Kapoor</span><a href="#top">Back to top ↑</a></div></div></footer></body></html>`;
+  // Apply this across all page templates, including when JavaScript is disabled.
+  return html.replace(/<a\s[^>]*?\bhref="((?:https?:)?\/\/[^"]+)"[^>]*>/gi,(tag,href)=>{
+    if(new URL(href,origin).origin===origin || /\s(?:target=|download\b)/i.test(tag))return tag;
+    return tag.slice(0,-1)+' target="_blank" rel="noopener">';
+  });
 }
 
 const layoutTools = `<div class="tools" role="group" aria-label="Project layout">${button('grid','Grid view','grid')}${button('list','List view','list')}</div>`;

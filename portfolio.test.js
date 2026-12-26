@@ -21,6 +21,16 @@ test('static routes, anchors and local assets resolve',()=>{
     assert.match(popup,/<img loading="lazy" src="\/assets\/resume\.svg"/);
     assert.match(popup,/href="\/Rishabh-Kapoor\.pdf" target="_blank" rel="noopener"/);
     assert.match(popup,/href="\/Rishabh-Kapoor\.pdf" download/);
+    for(const [tag,href] of html.matchAll(/<a\b[^>]*\shref="([^"]+)"[^>]*>/g)){
+      const url=new URL(href,'https://rishabhkapoor.me'+path);
+      if(['http:','https:'].includes(url.protocol) && url.origin!=='https://rishabhkapoor.me'){
+        assert.match(tag,/ target="_blank"/,path+' '+href);
+        assert.match(tag,/ rel="noopener"/,path+' '+href);
+        assert.equal(tag.match(/ target=/g).length,1,href);
+      }else if(href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('/') && href.endsWith('/')){
+        assert.doesNotMatch(tag,/ target=/,href);
+      }
+    }
     assert.doesNotMatch(html,/undefined|�|file:\/\/|tel:|\.tex\b/);
     for(const [,url] of html.matchAll(/(?:href|src)="([^"]+)"/g)){
       const {pathname,hash,origin}=new URL(url,'https://rishabhkapoor.me'+path);
